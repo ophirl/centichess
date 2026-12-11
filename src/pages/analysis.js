@@ -24,6 +24,11 @@ async function loadPlayerData(white, black) {
     $('#black-profile').attr('src', blackAvatar);
 }
 
+// Always check for a newer copy of the site files (see sw.js), so no private tab is needed after updates
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
 // Initialize the application when the document is ready
 $(document).ready(async () => {
     const chessUI = new ChessUI();

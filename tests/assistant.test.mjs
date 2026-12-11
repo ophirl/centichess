@@ -144,3 +144,42 @@ console.log(`assistant tests passed: ${n}`);
   assert.deepEqual(res.content[2], { type: 'tool_use', id: 'tu_1', name: 'evaluate_position', input: { moves: 'Qh5' } });
   console.log('tool tests passed');
 }
+{
+  const { Memory, validateNote, appendToText, repoFromLocation } = await import('../src/assistant/memory.js');
+  assert.deepEqual(repoFromLocation({ hostname: 'ophirl.github.io', pathname: '/centichess/index.html' }), { owner: 'ophirl', repo: 'centichess' });
+  assert.deepEqual(repoFromLocation({ hostname: 'localhost', pathname: '/x/' }), { owner: 'ophirl', repo: 'centichess' });
+  assert.ok(validateNote('x'.repeat(301)).error); assert.ok(validateNote('  ').error); assert.ok(validateNote('my key sk-ant-abc').error);
+  assert.equal(validateNote(' prefers  short answers ').note, 'prefers short answers');
+  assert.match(appendToText('', 'hello', '2026-01-02').text, /# Coach notes[\s\S]*- 2026-01-02: hello\n$/);
+  assert.ok(appendToText('x'.repeat(20000), 'y').error);
+
+  // fake GitHub
+  let file = null, sha = 0, calls = [], conflictOnce = false;
+  const gh = async (url, init = {}) => {
+    calls.push({ url, init });
+    const j = o => ({ ok: true, status: 200, json: async () => o, text: async () => '' });
+    if (!String(url).startsWith('https://api.github.com')) return file ? { ok: true, status: 200, text: async () => file } : { ok: false, status: 404, text: async () => '' };
+    if ((init.method || 'GET') === 'GET') return file === null ? { ok: false, status: 404 } : j({ content: Buffer.from(file).toString('base64'), sha: 's' + sha });
+    if (conflictOnce) { conflictOnce = false; return { ok: false, status: 409 }; }
+    const body = JSON.parse(init.body); file = Buffer.from(body.content, 'base64').toString('utf8'); sha++;
+    return j({ content: { sha: 's' + sha } });
+  };
+  const m = new Memory({ fetchImpl: gh, repo: { owner: 'o', repo: 'r' } });
+  assert.match((await m.save('x')).error, /not connected/);
+  assert.equal((await m.load()).ok, true); assert.equal(m.text, '');
+  m.setToken('ghp_TESTTOKEN');
+  assert.equal((await m.save('Likes concise answers — ünïcode ✓')).ok, true);
+  assert.match(file, /Likes concise answers — ünïcode ✓/);
+  conflictOnce = true;
+  assert.equal((await m.save('second')).ok, true);
+  assert.equal((file.match(/^- /gm) || []).length, 2);
+  const put = calls.filter(c => c.init.method === 'PUT').pop();
+  assert.ok(put.url.startsWith('https://api.github.com/repos/o/r/contents/coach-memory/notes.md'));
+  assert.ok(put.init.headers.Authorization.includes('ghp_TESTTOKEN') && !put.url.includes('ghp_') && !put.init.body.includes('ghp_'));
+  m.forgetToken();
+  assert.equal(m.connected, false);
+  const ro = new Memory({ fetchImpl: gh, repo: { owner: 'o', repo: 'r' } }); await ro.load();
+  assert.match(ro.text, /second/); // read without token via the served file
+  assert.ok(buildSystem('D', 'NOTES')[2].text.includes('NOTES') && !buildSystem('D', 'NOTES')[2].cache_control && buildSystem('D', '').length === 2);
+  console.log('memory tests passed');
+}
