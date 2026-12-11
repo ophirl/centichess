@@ -5,6 +5,7 @@ import { DossierPanel } from '../components/report/DossierPanel.js';
 import { dossierToMarkdown } from '../analysis/dossier.js';
 import { buildRequestBody, userMessage, splitReply } from './prompt.js';
 import { streamMessage } from './anthropicClient.js';
+import { engineLinesText } from './engineLines.js';
 import { Speaker, Listener, SpokenTextFilter } from './speech.js';
 
 export class Coach {
@@ -127,6 +128,14 @@ export class Coach {
         return { ply: idx, san: node.san, fen: node.move?.after || node.fen || ui.board.fen() };
     }
 
+    #engineText() {
+        try {
+            const node = this.#chessUI.moveTree.currentNode;
+            const fen = node.move?.after || node.fen;
+            return engineLinesText(fen, node.evaluatedMove?.lines);
+        } catch { return ''; }
+    }
+
     async ask(question) {
         if (!this.#key) return this.#status('Enter your key first.', true);
         if (this.#busy) return this.#status('Still answering. Tap Stop first.', true);
@@ -136,7 +145,8 @@ export class Coach {
         this.#busy = true;
         this.#speaker.cancel();
         this.#bubble('user', question);
-        const history = [...this.#messages, userMessage(question, this.#boardCtx())];
+        const ctx = this.#boardCtx();
+        const history = [...this.#messages, userMessage(question, ctx, this.#engineText())];
         const bubble = this.#bubble('coach', '…');
         const ac = this.#abort = new AbortController();
         const speakOn = () => $('#coach-speak').prop('checked') && this.#speaker.supported;

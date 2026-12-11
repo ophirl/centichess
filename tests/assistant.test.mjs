@@ -95,3 +95,14 @@ t('SpokenTextFilter', () => {
   assert.deepEqual(o2, ['Eval is 1.5 pawns.', 'ok']);
 });
 console.log(`assistant tests passed: ${n}`);
+{
+  const { engineLinesText, pvToText } = await import('../src/assistant/engineLines.js');
+  const fen = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
+  assert.equal(pvToText(fen, ['d1h5', 'b8c6', 'f1c4']), '2. Qh5 Nc6 3. Bc4');
+  const bf = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2';
+  assert.equal(pvToText(bf, ['g8f6', 'b1c3']), '2... Nf6 3. Nc3');
+  const txt = engineLinesText(fen, [{ id: 2, score: -20, type: 'cp', pv: ['g1f3'] }, { id: 1, score: 85, type: 'cp', pv: ['d1h5', 'b8c6'] }]);
+  assert.match(txt, /1\) \+0\.85 \(White's view\): 2\. Qh5 Nc6/); assert.match(txt, /2\) -0\.20/);
+  assert.equal(engineLinesText(fen, undefined), '');
+  console.log('engine line tests passed');
+}
