@@ -17,12 +17,12 @@ export class DossierPanel {
     }
 
     static setEnabled(on) {
-        $('.dossier-buttons button').prop('disabled', !on);
+        $('.dossier-panel .dossier-buttons button').prop('disabled', !on);
         DossierPanel.status(on ? '' : 'Available after a game has been analysed.');
     }
 
     static status(text, isError = false) {
-        $('.dossier-status').text(text).toggleClass('error', !!isError);
+        $('.dossier-panel .dossier-status').text(text).toggleClass('error', !!isError);
     }
 
     /** Builds + validates the dossier. Returns { dossier } or { errors }. */
