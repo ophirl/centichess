@@ -95,3 +95,52 @@ t('SpokenTextFilter', () => {
   assert.deepEqual(o2, ['Eval is 1.5 pawns.', 'ok']);
 });
 console.log(`assistant tests passed: ${n}`);
+{
+  const { engineLinesText, pvToText } = await import('../src/assistant/engineLines.js');
+  const fen = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
+  assert.equal(pvToText(fen, ['d1h5', 'b8c6', 'f1c4']), '2. Qh5 Nc6 3. Bc4');
+  const bf = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2';
+  assert.equal(pvToText(bf, ['g8f6', 'b1c3']), '2... Nf6 3. Nc3');
+  const txt = engineLinesText(fen, [{ id: 2, score: -20, type: 'cp', pv: ['g1f3'] }, { id: 1, score: 85, type: 'cp', pv: ['d1h5', 'b8c6'] }]);
+  assert.match(txt, /1\) \+0\.85 \(White's view\): 2\. Qh5 Nc6/); assert.match(txt, /2\) -0\.20/);
+  assert.equal(engineLinesText(fen, undefined), '');
+  console.log('engine line tests passed');
+}
+{
+  const { resolveToolInput, formatToolResult, gameOverText, TOOLS } = await import('../src/assistant/tools.js');
+  const start = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
+  const r = resolveToolInput({ moves: '2. Qh5 Nc6 3. Bc4', depth: 99 }, start);
+  assert.deepEqual(r.played, ['Qh5', 'Nc6', 'Bc4']); assert.equal(r.depth, 18);
+  assert.match(resolveToolInput({ moves: 'Qh7' }, start).error, /Illegal/);
+  assert.match(resolveToolInput({ fen: 'garbage' }, start).error, /FEN/);
+  assert.equal(resolveToolInput({}, start).fen, start);
+  assert.equal(resolveToolInput({ fen: 'rnbqkbnr/pppp1ppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' }, start).depth, 14);
+  assert.match(gameOverText('rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3'), /Checkmate: Black/);
+  const txt = formatToolResult({ fen: start, played: [], depth: 14, lines: [{ id: 1, score: 30, type: 'cp', pv: ['g1f3', 'b8c6'] }] });
+  assert.match(txt, /White to move\. Depth 14/); assert.match(txt, /1\) \+0\.30 .*2\. Nf3 Nc6/);
+  assert.equal(TOOLS[0].name, 'evaluate_position');
+  assert.equal(trimHistory([{ role: 'user', content: [{ type: 'tool_result' }] }, { role: 'user', content: 'q' }]).length, 1);
+
+  // tool_use + thinking blocks survive streaming intact
+  const ev = (o) => `event: ${o.type}\ndata: ${JSON.stringify(o)}\n\n`;
+  const body = [
+    { type: 'message_start', message: { usage: { input_tokens: 1 } } },
+    { type: 'content_block_start', index: 0, content_block: { type: 'thinking', thinking: '', signature: '' } },
+    { type: 'content_block_delta', index: 0, delta: { type: 'signature_delta', signature: 'SIG' } },
+    { type: 'content_block_stop', index: 0 },
+    { type: 'content_block_start', index: 1, content_block: { type: 'text', text: '' } },
+    { type: 'content_block_delta', index: 1, delta: { type: 'text_delta', text: 'Checking.' } },
+    { type: 'content_block_stop', index: 1 },
+    { type: 'content_block_start', index: 2, content_block: { type: 'tool_use', id: 'tu_1', name: 'evaluate_position', input: {} } },
+    { type: 'content_block_delta', index: 2, delta: { type: 'input_json_delta', partial_json: '{"moves":' } },
+    { type: 'content_block_delta', index: 2, delta: { type: 'input_json_delta', partial_json: '"Qh5"}' } },
+    { type: 'content_block_stop', index: 2 },
+    { type: 'message_delta', delta: { stop_reason: 'tool_use' }, usage: { output_tokens: 5 } },
+  ].map(ev).join('');
+  const fetchImpl = async () => { const enc = new TextEncoder().encode(body); let d = false; return { ok: true, status: 200, body: { getReader: () => ({ read: async () => d ? { done: true } : (d = true, { done: false, value: enc }) }) } }; };
+  const res = await streamMessage({ apiKey: 'k', body: {}, fetchImpl });
+  assert.equal(res.stopReason, 'tool_use');
+  assert.deepEqual(res.content[0], { type: 'thinking', thinking: '', signature: 'SIG' });
+  assert.deepEqual(res.content[2], { type: 'tool_use', id: 'tu_1', name: 'evaluate_position', input: { moves: 'Qh5' } });
+  console.log('tool tests passed');
+}

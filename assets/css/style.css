@@ -3354,3 +3354,4 @@ select {
 .coach-msg { padding: 8px 10px; border-radius: 8px; font-size: 14px; white-space: pre-wrap; word-break: break-word; }
 .coach-msg.user { background: rgba(255,255,255,0.08); align-self: flex-end; }
 .coach-msg.coach { background: rgba(120,180,255,0.12); align-self: flex-start; }
+.coach-panel [hidden] { display: none !important; }
