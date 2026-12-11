@@ -110,14 +110,14 @@ console.log(`assistant tests passed: ${n}`);
   const { resolveToolInput, formatToolResult, gameOverText, TOOLS } = await import('../src/assistant/tools.js');
   const start = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
   const r = resolveToolInput({ moves: '2. Qh5 Nc6 3. Bc4', depth: 99 }, start);
-  assert.deepEqual(r.played, ['Qh5', 'Nc6', 'Bc4']); assert.equal(r.depth, 18);
+  assert.deepEqual(r.played, ['Qh5', 'Nc6', 'Bc4']); assert.equal(r.depth, 16);
   assert.match(resolveToolInput({ moves: 'Qh7' }, start).error, /Illegal/);
   assert.match(resolveToolInput({ fen: 'garbage' }, start).error, /FEN/);
   assert.equal(resolveToolInput({}, start).fen, start);
-  assert.equal(resolveToolInput({ fen: 'rnbqkbnr/pppp1ppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' }, start).depth, 14);
+  assert.equal(resolveToolInput({ fen: 'rnbqkbnr/pppp1ppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' }, start).depth, 12);
   assert.match(gameOverText('rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3'), /Checkmate: Black/);
-  const txt = formatToolResult({ fen: start, played: [], depth: 14, lines: [{ id: 1, score: 30, type: 'cp', pv: ['g1f3', 'b8c6'] }] });
-  assert.match(txt, /White to move\. Depth 14/); assert.match(txt, /1\) \+0\.30 .*2\. Nf3 Nc6/);
+  const txt = formatToolResult({ fen: start, played: [], depth: 12, lines: [{ id: 1, score: 30, type: 'cp', pv: ['g1f3', 'b8c6'] }] });
+  assert.match(txt, /White to move\. Depth 12/); assert.match(txt, /1\) \+0\.30 .*2\. Nf3 Nc6/);
   assert.equal(TOOLS[0].name, 'evaluate_position');
   assert.equal(trimHistory([{ role: 'user', content: [{ type: 'tool_result' }] }, { role: 'user', content: 'q' }]).length, 1);
 

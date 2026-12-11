@@ -43,6 +43,7 @@ export class Coach {
             el.val('');
             if (!v) return this.#status('Paste your key first.', true);
             this.#key = v;
+            try { this.#getAnalyzer().warm(); } catch { /* engine is optional */ }
             this.#refreshUi();
             this.#status('Key is held in memory for this tab only.');
         });
@@ -140,6 +141,10 @@ export class Coach {
         } catch { return ''; }
     }
 
+    #getAnalyzer() {
+        return this.#analyzer ||= new Analyzer(() => this.#chessUI.settingsMenu.getSettingValue('engineType') || 'stockfish-17-lite');
+    }
+
     async #runTool(call, round) {
         const fail = text => ({ type: 'tool_result', tool_use_id: call.id, content: text, is_error: true });
         if (call.name !== 'evaluate_position') return fail('Unknown tool.');
@@ -151,7 +156,7 @@ export class Coach {
             if (r.error) return fail(r.error);
             const over = gameOverText(r.fen);
             if (over) return { type: 'tool_result', tool_use_id: call.id, content: over };
-            this.#analyzer ||= new Analyzer(() => this.#chessUI.settingsMenu.getSettingValue('engineType') || 'stockfish-17-lite');
+            this.#getAnalyzer();
             const lines = await this.#analyzer.evaluate(r.fen, r.depth);
             return { type: 'tool_result', tool_use_id: call.id, content: formatToolResult({ ...r, lines }) };
         } catch (e) {
