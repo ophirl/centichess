@@ -5,17 +5,17 @@ import { Chess } from '../../libs/chess.js';
 import { linesRows } from './engineLines.js';
 
 export const MAX_TOOL_ROUNDS = 5;
-export const DEFAULT_DEPTH = 14;
+export const DEFAULT_DEPTH = 12;
 
 export const TOOLS = [{
     name: 'evaluate_position',
-    description: "Runs the chess engine (Stockfish, in the user's browser) and returns its top 3 lines with evaluations from White's view. Moves are played from the position currently on the user's board unless fen is given.",
+    description: "Runs the chess engine (Stockfish, in the user's browser) and returns its best lines with evaluations from White's view. Moves are played from the position currently on the user's board unless fen is given.",
     input_schema: {
         type: 'object',
         properties: {
             moves: { type: 'string', description: "Optional moves in SAN to play first, e.g. 'Qh5 Nc6 Bc4' (move numbers allowed). Omit to evaluate the starting position itself." },
             fen: { type: 'string', description: "Optional FEN to start from instead of the user's current board position." },
-            depth: { type: 'integer', minimum: 8, maximum: 18, description: 'Search depth, default 14.' },
+            depth: { type: 'integer', minimum: 8, maximum: 16, description: 'Search depth, default 12 (fast); use more only when it matters.' },
         },
     },
 }];
@@ -23,7 +23,7 @@ export const TOOLS = [{
 /** Works out which position to evaluate. Returns { fen, played, depth } or { error }. */
 export function resolveToolInput(input, currentFen) {
     const inp = input && typeof input === 'object' ? input : {};
-    const depth = Math.min(18, Math.max(8, Math.round(Number(inp.depth)) || DEFAULT_DEPTH));
+    const depth = Math.min(16, Math.max(8, Math.round(Number(inp.depth)) || DEFAULT_DEPTH));
     let chess;
     try { chess = new Chess(inp.fen ? String(inp.fen).trim() : currentFen); }
     catch { return { error: 'That FEN is not a valid position.' }; }

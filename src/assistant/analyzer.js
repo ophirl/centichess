@@ -12,11 +12,19 @@ export class Analyzer {
 
     constructor(getEngineType) { this.#engineType = getEngineType || (() => 'stockfish-17-lite'); }
 
+    /** Starts the engine early so the first question does not pay the loading time. */
+    warm() {
+        if (this.#engine) return;
+        this.#engine = new Engine({ engineType: this.#engineType() });
+        this.#engine.multiPV = 2; // 2 lines are enough for the coach and noticeably faster than 3
+        this.#engine.worker.postMessage('setoption name MultiPV value 2');
+    }
+
     evaluate(fen, depth) {
         const key = `${fen}|${depth}`;
         if (this.#cache.has(key)) return Promise.resolve(this.#cache.get(key));
         const run = async () => {
-            if (!this.#engine) this.#engine = new Engine({ engineType: this.#engineType() });
+            this.warm();
             let timer;
             const timeout = new Promise((_, rej) => { timer = setTimeout(() => { try { this.#engine.abort(); } catch { /* ignore */ } rej(new Error('timeout')); }, TIMEOUT_MS); });
             try {
