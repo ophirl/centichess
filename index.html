@@ -153,6 +153,25 @@
 							<div class="top-content game-graph">
 								<canvas id="game-analysis-graph"></canvas>
 							</div>
+							<div class="top-content user-side-picker">
+								<label for="user-side">I played:</label>
+								<select id="user-side">
+									<option value="">Not set</option>
+									<option value="white">White</option>
+									<option value="black">Black</option>
+								</select>
+							</div>
+							<div class="top-content dossier-panel">
+								<div class="dossier-title">Dossier for an AI chat</div>
+								<label class="dossier-verbose"><input type="checkbox" id="dossier-verbose"> Include per-move facts table (long)</label>
+								<div class="dossier-buttons">
+									<button id="dossier-copy-md" type="button">Copy Markdown</button>
+									<button id="dossier-dl-md" type="button">Download .md</button>
+									<button id="dossier-dl-json" type="button">Download .json</button>
+								</div>
+								<div class="dossier-status"></div>
+								<textarea id="dossier-fallback" class="dossier-fallback" readonly hidden></textarea>
+							</div>
 							<div class="top-content game-info">
 
 							</div>
@@ -161,10 +180,23 @@
 							</div>
 						</div>
 						<div id="moves-tab" class="tab-panel">
+							<div class="top-content command-panel">
+								<div class="command-title">Viewer commands</div>
+								<textarea id="cmd-input" class="cmd-input" rows="3" placeholder="Paste commands here, e.g.&#10;show 24&#10;arrows d4f5,e4e5&#10;highlight f5"></textarea>
+								<div class="dossier-buttons">
+									<button id="cmd-run" type="button">Run</button>
+									<button id="cmd-clear" type="button">Clear board marks</button>
+									<button id="cmd-back" type="button" hidden>Back to game</button>
+								</div>
+								<div id="cmd-status" class="dossier-status"></div>
+							</div>
 							<div class="top-content move-info">
 
 							</div>
 							<div class="top-content engine-lines">
+
+							</div>
+							<div class="top-content position-facts">
 
 							</div>
 							<div class="moves-container">

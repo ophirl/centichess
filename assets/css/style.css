@@ -3273,3 +3273,67 @@ select {
     border-right: 7px solid transparent;
     border-top: 7px solid var(--dark-border);
 }
+
+/*===================================*\
+ * #FACTS PANEL + "I PLAYED" PICKER
+\*===================================*/
+.user-side-picker {
+    padding: 8px 10px;
+    background-color: var(--sidebar-inner-base);
+    border-radius: 8px;
+    box-shadow: var(--shadow-1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.user-side-picker select {
+    font: inherit;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+.position-facts {
+    padding: 8px 10px;
+    background-color: var(--sidebar-inner-base);
+    border-radius: 8px;
+    box-shadow: var(--shadow-1);
+    font-size: 13px;
+    max-height: 40vh;
+    overflow-y: auto;
+}
+.facts-head { color: var(--text-secondary); margin-bottom: 6px; }
+.facts-row { display: flex; gap: 8px; padding: 2px 0; flex-wrap: wrap; }
+.facts-key { min-width: 110px; color: var(--text-secondary); }
+.facts-val { flex: 1; word-break: break-word; }
+
+.dossier-panel {
+    padding: 10px;
+    background-color: var(--sidebar-inner-base);
+    border-radius: 8px;
+    box-shadow: var(--shadow-1);
+}
+.dossier-title { font-weight: 600; margin-bottom: 6px; }
+.dossier-verbose { display: block; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+.dossier-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.dossier-buttons button {
+    font: inherit; font-size: 14px; padding: 8px 12px; border-radius: 6px; border: 0;
+    background: var(--sidebar-inner-base, #333); color: inherit; box-shadow: var(--shadow-1); cursor: pointer;
+    outline: 1px solid rgba(255,255,255,0.18);
+}
+.dossier-buttons button:disabled { opacity: 0.45; cursor: default; }
+.dossier-status { margin-top: 8px; font-size: 13px; color: var(--text-secondary); }
+.dossier-status.error { color: #e05a47; }
+.dossier-fallback { width: 100%; height: 120px; margin-top: 8px; font-size: 12px; }
+
+/*===================================*\
+ * #VIEWER COMMANDS + GHOST PIECES
+\*===================================*/
+.command-panel {
+    padding: 10px;
+    background-color: var(--sidebar-inner-base);
+    border-radius: 8px;
+    box-shadow: var(--shadow-1);
+}
+.command-title { font-weight: 600; margin-bottom: 6px; }
+.cmd-input { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 13px; margin-bottom: 8px; }
+.ghost-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+.ghost-piece { position: absolute; width: 12.5%; height: 12.5%; opacity: 0.5; pointer-events: none; }

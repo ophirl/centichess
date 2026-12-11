@@ -95,3 +95,55 @@ Please feel free to submit pull requests or open issues.
 
 - [Stockfish](https://stockfishchess.org/) - The powerful chess engine that powers the analysis
 - [chess.js](https://github.com/jhlywa/chess.js) - Chess logic implementation
+
+---
+
+## AI analysis layer (this fork)
+
+This fork adds three things on top of Centichess. Everything runs in the browser; there is no server, no account and no API key.
+
+### 1. Facts for every position
+After a game is analysed, `src/analysis/facts.js` measures each position: mobility, hanging pieces (static exchange evaluation), pawn structure (isolated, doubled, passed, backward, connected, islands), king safety, check and capture flags, material, opening (from the bundled ECO table), phase boundaries, the top 3 engine moves, and what changed at each big swing. These are measurements only, with no scores or opinions. The exact definitions are in the comment at the top of `facts.js`. See them for the current position in the **Moves** tab.
+
+### 2. Dossier export (for AI chats)
+In the **Report** tab:
+- **Copy Markdown**: paste into any AI chat. It is self-contained (header, summary, swing list, move list with evals, definitions, PGN).
+- **Download .md / .json**: the JSON follows `dossier.schema.json` (schema version 1.0). The exporter validates its output against the schema and refuses to export if it does not match.
+- Set **I played** to White or Black so your mistakes are flagged.
+
+### 3. Viewer commands
+Paste into the **Viewer commands** box in the **Moves** tab, or put them in the URL as `?cmd=` (new lines as `%0A`, e.g. `?pgn=...&cmd=show%2024%0Aarrows%20d4f5`).
+
+| Command | Effect |
+|---|---|
+| `show 24` | go to the position after ply 24 (`show 0` = start) |
+| `show fen <fen>` | display any position |
+| `arrows d4f5,e4e5` | draw arrows |
+| `highlight f5,e4` | highlight squares |
+| `ghost f5N` | translucent piece (UPPERCASE white, lowercase black) |
+| `variation 12. Nf3 d5` | play moves from the current position as a side line |
+| `clear` | remove arrows, highlights and ghosts |
+
+If the pasted text contains a ``` code block, only the lines inside it are read, so a whole AI reply can be pasted.
+
+### Hosting (static site)
+Upload the folder as it is to any static host. There is no build step.
+- **GitHub Pages:** repository Settings, Pages, deploy from a branch, root folder.
+- **Netlify / Cloudflare Pages:** drag the folder in, or connect the repository.
+- **Locally:** `python3 -m http.server 8000` in this folder, then open http://localhost:8000. Opening `index.html` directly from disk does not work because browsers block ES modules on `file://`.
+
+Analysing a pasted PGN makes no network requests (checked with all outside access blocked). Only the optional Lichess and Chess.com game loaders contact other sites.
+
+The default Stockfish 17 Lite build needs a server setting that plain static hosts cannot give, so on such hosts the app automatically uses the single-thread Stockfish 17 build that is included in `src/engines/stockfish/`.
+
+### Tests
+Requires Node 18 or newer. Run from the repository folder:
+```
+node tests/facts.test.mjs
+node tests/dossier.test.mjs
+node tests/commands.test.mjs
+```
+After changing the dossier format, regenerate the schema file with `node tools/generate-schema.mjs` (a test fails if `dossier.schema.json` is out of date). The dossier contract is frozen once v1 ships: fields may be added, never renamed or retyped.
+
+### License
+Centichess is CC0 (public domain). `libs/chess.js` keeps its BSD licence notice. The Stockfish engine files under `src/engines/` are GPL-licensed third-party software that the page loads as separate files; keep their licence terms in mind if you redistribute them.

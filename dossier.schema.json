@@ -1,0 +1,753 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Chess game dossier",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at",
+    "engine",
+    "game",
+    "opening",
+    "phases",
+    "plies",
+    "swings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "engine": {
+      "type": "object",
+      "required": [
+        "name",
+        "version",
+        "depth",
+        "threads",
+        "hash_mb",
+        "eval_perspective"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "depth": {
+          "type": "integer"
+        },
+        "threads": {
+          "type": "integer"
+        },
+        "hash_mb": {
+          "type": "integer"
+        },
+        "eval_perspective": {
+          "const": "white"
+        }
+      }
+    },
+    "game": {
+      "type": "object",
+      "required": [
+        "pgn",
+        "headers",
+        "moves_san",
+        "moves_uci",
+        "result",
+        "user_side"
+      ],
+      "properties": {
+        "pgn": {
+          "type": "string"
+        },
+        "headers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "moves_san": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "moves_uci": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "result": {
+          "type": "string"
+        },
+        "user_side": {
+          "enum": [
+            "white",
+            "black",
+            null
+          ]
+        }
+      }
+    },
+    "opening": {
+      "type": "object",
+      "required": [
+        "eco",
+        "name",
+        "ply_reached"
+      ],
+      "properties": {
+        "eco": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ply_reached": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "phases": {
+      "type": "object",
+      "required": [
+        "opening_end_ply",
+        "middlegame_end_ply",
+        "method"
+      ],
+      "properties": {
+        "opening_end_ply": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "middlegame_end_ply": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "method": {
+          "type": "string"
+        }
+      }
+    },
+    "plies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/ply"
+      }
+    },
+    "swings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/swing"
+      }
+    }
+  },
+  "definitions": {
+    "evalSimple": {
+      "type": "object",
+      "required": [
+        "cp",
+        "mate"
+      ],
+      "properties": {
+        "cp": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "mate": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "ply": {
+      "type": "object",
+      "required": [
+        "ply",
+        "fen",
+        "move_san",
+        "move_uci",
+        "eval",
+        "flags",
+        "mobility",
+        "hanging",
+        "pawn_structure",
+        "king_safety",
+        "change_from_prev"
+      ],
+      "properties": {
+        "ply": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fen": {
+          "type": "string"
+        },
+        "move_san": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "move_uci": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "eval": {
+          "type": "object",
+          "required": [
+            "cp",
+            "mate",
+            "best_uci",
+            "best_san"
+          ],
+          "properties": {
+            "cp": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "mate": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "best_uci": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "best_san": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "mate_giver": {
+              "enum": [
+                "white",
+                "black"
+              ]
+            }
+          }
+        },
+        "flags": {
+          "type": "object",
+          "required": [
+            "in_check",
+            "capture_available",
+            "material"
+          ],
+          "properties": {
+            "in_check": {
+              "type": "boolean"
+            },
+            "capture_available": {
+              "type": "boolean"
+            },
+            "material": {
+              "type": "object",
+              "required": [
+                "white",
+                "black"
+              ],
+              "properties": {
+                "white": {
+                  "type": "integer"
+                },
+                "black": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "mobility": {
+          "type": "object",
+          "required": [
+            "white",
+            "black"
+          ],
+          "properties": {
+            "white": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "black": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        },
+        "hanging": {
+          "type": "object",
+          "required": [
+            "white",
+            "black"
+          ],
+          "properties": {
+            "white": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-h][1-8]$"
+              }
+            },
+            "black": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-h][1-8]$"
+              }
+            }
+          }
+        },
+        "pawn_structure": {
+          "type": "object",
+          "required": [
+            "white",
+            "black"
+          ],
+          "properties": {
+            "white": {
+              "type": "object",
+              "required": [
+                "isolated",
+                "doubled",
+                "passed",
+                "backward",
+                "islands"
+              ],
+              "properties": {
+                "isolated": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h][1-8]$"
+                  }
+                },
+                "doubled": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h][1-8]$"
+                  }
+                },
+                "passed": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h][1-8]$"
+                  }
+                },
+                "backward": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h][1-8]$"
+                  }
+                },
+                "connected": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h][1-8]$"
+                  }
+                },
+                "islands": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "black": {
+              "type": "object",
+              "required": [
+                "isolated",
+                "doubled",
+                "passed",
+                "backward",
+                "islands"
+              ],
+              "properties": {
+                "isolated": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h][1-8]$"
+                  }
+                },
+                "doubled": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h][1-8]$"
+                  }
+                },
+                "passed": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h][1-8]$"
+                  }
+                },
+                "backward": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h][1-8]$"
+                  }
+                },
+                "connected": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h][1-8]$"
+                  }
+                },
+                "islands": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "king_safety": {
+          "type": "object",
+          "required": [
+            "white",
+            "black"
+          ],
+          "properties": {
+            "white": {
+              "type": "object",
+              "required": [
+                "pawn_shield",
+                "open_files_toward_king",
+                "attackers",
+                "defenders"
+              ],
+              "properties": {
+                "pawn_shield": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "open_files_toward_king": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h]$"
+                  }
+                },
+                "semi_open_files_toward_king": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h]$"
+                  }
+                },
+                "attackers": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "defenders": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "black": {
+              "type": "object",
+              "required": [
+                "pawn_shield",
+                "open_files_toward_king",
+                "attackers",
+                "defenders"
+              ],
+              "properties": {
+                "pawn_shield": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "open_files_toward_king": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h]$"
+                  }
+                },
+                "semi_open_files_toward_king": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h]$"
+                  }
+                },
+                "attackers": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "defenders": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "uci",
+              "san",
+              "cp",
+              "mate"
+            ],
+            "properties": {
+              "uci": {
+                "type": "string"
+              },
+              "san": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cp": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "mate": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "change_from_prev": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "mover",
+            "loss_cp",
+            "mobility_delta",
+            "hanging_added",
+            "pawn_structure_changed",
+            "king_shield_delta"
+          ],
+          "properties": {
+            "mover": {
+              "enum": [
+                "white",
+                "black"
+              ]
+            },
+            "loss_cp": {
+              "type": "number",
+              "minimum": 0
+            },
+            "mobility_delta": {
+              "type": "object",
+              "required": [
+                "white",
+                "black"
+              ],
+              "properties": {
+                "white": {
+                  "type": "integer"
+                },
+                "black": {
+                  "type": "integer"
+                }
+              }
+            },
+            "hanging_added": {
+              "type": "object",
+              "required": [
+                "white",
+                "black"
+              ],
+              "properties": {
+                "white": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h][1-8]$"
+                  }
+                },
+                "black": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h][1-8]$"
+                  }
+                }
+              }
+            },
+            "hanging_removed": {
+              "type": "object",
+              "required": [
+                "white",
+                "black"
+              ],
+              "properties": {
+                "white": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h][1-8]$"
+                  }
+                },
+                "black": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[a-h][1-8]$"
+                  }
+                }
+              }
+            },
+            "pawn_structure_changed": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "king_shield_delta": {
+              "type": "object",
+              "required": [
+                "white",
+                "black"
+              ],
+              "properties": {
+                "white": {
+                  "type": "integer"
+                },
+                "black": {
+                  "type": "integer"
+                }
+              }
+            },
+            "king_attackers_delta": {
+              "type": "object",
+              "required": [
+                "white",
+                "black"
+              ],
+              "properties": {
+                "white": {
+                  "type": "integer"
+                },
+                "black": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "swing": {
+      "type": "object",
+      "required": [
+        "ply",
+        "move_number",
+        "side",
+        "move_san",
+        "eval_before",
+        "eval_after",
+        "engine_preferred_uci",
+        "engine_preferred_san",
+        "loss_cp",
+        "is_user_move"
+      ],
+      "properties": {
+        "ply": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "move_number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "side": {
+          "enum": [
+            "white",
+            "black"
+          ]
+        },
+        "move_san": {
+          "type": "string"
+        },
+        "eval_before": {
+          "$ref": "#/definitions/evalSimple"
+        },
+        "eval_after": {
+          "$ref": "#/definitions/evalSimple"
+        },
+        "engine_preferred_uci": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "engine_preferred_san": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "loss_cp": {
+          "type": "number",
+          "minimum": 100
+        },
+        "is_user_move": {
+          "type": "boolean"
+        },
+        "fen_before": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

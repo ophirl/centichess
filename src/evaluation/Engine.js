@@ -3,6 +3,12 @@ const engines = {
         name: "Stockfish 17 Lite",
         path: "./src/engines/stockfish/stockfish-17-lite.js",
     },
+    // Same engine without threads: works on plain static hosts (GitHub Pages etc.)
+    // that cannot enable cross-origin isolation, which the threaded build needs.
+    'stockfish-17-lite-single': {
+        name: "Stockfish 17 Lite (single-thread)",
+        path: "./src/engines/stockfish/stockfish-17-lite-single.js",
+    },
     'stockfish-16-nnue': {
         name: "Stockfish 16 NNUE",
         path: "./src/engines/stockfish/stockfish-nnue-16.js",
@@ -26,6 +32,10 @@ export class Engine {
     currentReject = null;
 
     constructor({ engineType = 'stockfish-17-lite' } = {}) {
+        // The threaded 17 Lite build crashes without cross-origin isolation (static hosting).
+        if (engineType === 'stockfish-17-lite' && typeof crossOriginIsolated !== 'undefined' && !crossOriginIsolated) {
+            engineType = 'stockfish-17-lite-single';
+        }
         this.engine = engines[engineType];
         this.worker = new Worker(this.engine.path);
         
