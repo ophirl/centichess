@@ -20,7 +20,7 @@ export const ClasifCss = {
 export const Classification = {
     BRILLIANT: {
         type: "brilliant",
-        src: "/assets/classifications/brilliant.svg",
+        src: "assets/classifications/brilliant.svg",
         class: ClasifCss.MOVE_BRILLIANT,
         accuracy: 1,
         comment: "is a brilliant move!",
@@ -28,7 +28,7 @@ export const Classification = {
     },
     GREAT: {
         type: "great",
-        src: "/assets/classifications/great.svg",
+        src: "assets/classifications/great.svg",
         class: ClasifCss.MOVE_GREAT,
         accuracy: 1,
         comment: "is a great move!",
@@ -36,7 +36,7 @@ export const Classification = {
     },
     PERFECT: {
         type: "perfect",
-        src: "/assets/classifications/perfect.svg",
+        src: "assets/classifications/perfect.svg",
         class: ClasifCss.MOVE_PERFECT,
         accuracy: 1,
         comment: "is perfect.",
@@ -44,7 +44,7 @@ export const Classification = {
     },
     EXCELLENT: {
         type: "excellent",
-        src: "/assets/classifications/excellent.svg",
+        src: "assets/classifications/excellent.svg",
         class: ClasifCss.MOVE_EXCELLENT,
         accuracy: 0.9,
         comment: "is an excellent move.",
@@ -52,7 +52,7 @@ export const Classification = {
     },
     GOOD: {
         type: "good",
-        src: "/assets/classifications/good.svg",
+        src: "assets/classifications/good.svg",
         class: ClasifCss.MOVE_GOOD,
         accuracy: 0.7,
         comment: "is a good move.",
@@ -60,7 +60,7 @@ export const Classification = {
     },
     THEORY: {
         type: "theory",
-        src: "/assets/classifications/theory.svg",
+        src: "assets/classifications/theory.svg",
         class: ClasifCss.MOVE_THEORY,
         accuracy: 1,
         comment: "is theory.",
@@ -68,7 +68,7 @@ export const Classification = {
     },
     INACCURACY: {
         type: "inaccuracy",
-        src: "/assets/classifications/inaccuracy.svg",
+        src: "assets/classifications/inaccuracy.svg",
         class: ClasifCss.MOVE_INACCURACY,
         accuracy: 0.4,
         comment: "is an inaccuracy.",
@@ -76,7 +76,7 @@ export const Classification = {
     },
     MISTAKE: {
         type: "mistake",
-        src: "/assets/classifications/mistake.svg",
+        src: "assets/classifications/mistake.svg",
         class: ClasifCss.MOVE_MISTAKE,
         accuracy: 0.2,
         comment: "is a mistake.",
@@ -84,7 +84,7 @@ export const Classification = {
     },
     BLUNDER: {
         type: "blunder",
-        src: "/assets/classifications/blunder.svg",
+        src: "assets/classifications/blunder.svg",
         class: ClasifCss.MOVE_BLUNDER,
         accuracy: 0,
         comment: "was a blunder!",
@@ -92,7 +92,7 @@ export const Classification = {
     },
     FORCED: {
         type: "forced",
-        src: "/assets/classifications/forced.svg",
+        src: "assets/classifications/forced.svg",
         class: ClasifCss.MOVE_FORCED,
         accuracy: 1,
         comment: "was forced.",
@@ -100,7 +100,7 @@ export const Classification = {
     },
     MISS: {
         type: "miss",
-        src: "/assets/classifications/miss.svg",
+        src: "assets/classifications/miss.svg",
         class: ClasifCss.MOVE_MISS,
         accuracy: 0,
         comment: "was a miss.",
