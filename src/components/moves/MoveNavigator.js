@@ -184,6 +184,7 @@ export class MoveNavigator {
     }
 
     handleTreeNodeClick(node) {
+        this.chessUI.commands?.resyncIfDetached();
         // Handle path navigation
         const path = this.chessUI.moveTree.getPathToNode(node.id);
 

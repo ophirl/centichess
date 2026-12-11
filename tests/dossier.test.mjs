@@ -66,6 +66,7 @@ const order = ['# Chess game dossier', '## Game summary', '## Swing list', '## M
 ok('markdown sections present in order', order.every(i => i >= 0) && order.every((v, i) => i === 0 || v > order[i - 1]), JSON.stringify(order));
 ok('markdown has players/ratings/result/time/date/opening', ['Alice (755)', 'Bob (726)', '1-0', '600', '2026.12.08', 'C20'].every(s => md.includes(s)));
 ok('markdown has swing line with engine preferred', md.includes('Engine preferred: Nf3'));
+ok('markdown documents the viewer commands', md.includes('## Optional: pointing at the board') && md.includes('arrows d4f5,e4e5') && md.includes('ghost f5N'));
 ok('markdown has PGN', md.includes('1. e4 e5 2. Qh5'));
 ok('markdown non-verbose has no fact table', !md.includes('| Ply |'));
 ok('markdown verbose has fact table', dossierToMarkdown(d, { verbose: true }).includes('| Ply |'));

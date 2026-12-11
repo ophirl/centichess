@@ -267,6 +267,18 @@ export function dossierToMarkdown(d, { verbose = false } = {}) {
     out.push('- **Pawn structure:** isolated = no friendly pawn on adjacent files; doubled = pawns on a file holding 2+ friendly pawns; passed = no enemy pawn ahead on its own or adjacent files; backward = not isolated, no friendly pawn level or behind on adjacent files, and the square ahead is attacked by an enemy pawn; connected = a friendly pawn beside it or diagonally behind/ahead of it; islands = groups of neighbouring files containing friendly pawns.');
     out.push('- **King safety:** pawn shield = of the three files around the king, how many have a friendly pawn 1-2 ranks in front of it; open files = those files with no pawns at all; semi-open = no friendly pawn but an enemy pawn; attackers/defenders = distinct enemy/friendly non-king pieces attacking/guarding any square in the king\'s square or its neighbours.');
     out.push('- A forced mate is treated as roughly +/-100 pawns only when computing the size of a swing.');
+    out.push('', '## Optional: pointing at the board', '');
+    out.push('If it helps to show the person something on their board, end your reply with commands in ONE code block, one per line. They paste the block into the app\'s "Viewer commands" box. Plies are numbered as in the tables above (ply 1 = White\'s first move, 0 = start position).', '');
+    out.push('```');
+    out.push('show 24                   jump to the position after ply 24');
+    out.push('show fen <fen>            display any position');
+    out.push('arrows d4f5,e4e5          draw arrows (from-square then to-square)');
+    out.push('highlight f5,e4           highlight squares');
+    out.push('ghost f5N                 translucent piece: UPPERCASE = white, lowercase = black (f5N white knight, c6n black knight)');
+    out.push('variation 12. Nf3 d5      play moves from the CURRENT position as a side line');
+    out.push('clear                     remove arrows, highlights and ghosts');
+    out.push('```');
+    out.push('Moving to another position (show / variation) clears earlier arrows, so put `show` first and arrows after it.');
     out.push('', '## PGN', '', '```', d.game.pgn.trim(), '```', '');
     out.push(`_Generated ${d.generated_at} · dossier schema ${d.schema_version}_`, '');
     return out.join('\n');

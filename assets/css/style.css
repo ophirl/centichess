@@ -3323,3 +3323,17 @@ select {
 .dossier-status { margin-top: 8px; font-size: 13px; color: var(--text-secondary); }
 .dossier-status.error { color: #e05a47; }
 .dossier-fallback { width: 100%; height: 120px; margin-top: 8px; font-size: 12px; }
+
+/*===================================*\
+ * #VIEWER COMMANDS + GHOST PIECES
+\*===================================*/
+.command-panel {
+    padding: 10px;
+    background-color: var(--sidebar-inner-base);
+    border-radius: 8px;
+    box-shadow: var(--shadow-1);
+}
+.command-title { font-weight: 600; margin-bottom: 6px; }
+.cmd-input { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 13px; margin-bottom: 8px; }
+.ghost-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+.ghost-piece { position: absolute; width: 12.5%; height: 12.5%; opacity: 0.5; pointer-events: none; }

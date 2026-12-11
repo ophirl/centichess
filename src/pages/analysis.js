@@ -43,8 +43,15 @@ $(document).ready(async () => {
         }
     }
 
-    chessUI.load(game);
+    window.centichessApp = chessUI; // handy for debugging and tests
+    const loaded = chessUI.load(game);
     loadPlayerData(game.white, game.black);
+
+    // ?cmd=show%2024 runs viewer commands once the game has been analysed
+    const cmdParam = urlParams.get('cmd');
+    if (cmdParam) {
+        loaded.then(() => chessUI.commands.run(cmdParam)).catch(console.error);
+    }
 
     // Listen for PGN game loading events
     window.addEventListener('loadPGNGame', (event) => {

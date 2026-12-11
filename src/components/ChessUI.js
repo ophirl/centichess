@@ -20,6 +20,7 @@ import { GameClassifier } from '../classification/GameClassifier.js';
 import { SettingsMenu } from './settings/SettingsMenu.js';
 import { PositionFacts } from './moves/PositionFacts.js';
 import { DossierPanel } from './report/DossierPanel.js';
+import { CommandRunner } from '../commands/CommandRunner.js';
 
 /**
  * Manages UI interactions and board state
@@ -47,6 +48,9 @@ export class ChessUI {
         this.settingsMenu.init(this.board);
         DossierPanel.bind(this);
         this.board.setOption({ isInteractive: false });
+
+        this.commands = new CommandRunner(this);
+        this.commands.bindUI();
 
         this.moveTree = new MoveTree();
         this.moveNavigator = new MoveNavigator(this);
