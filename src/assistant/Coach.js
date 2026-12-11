@@ -3,9 +3,11 @@
 
 import { DossierPanel } from '../components/report/DossierPanel.js';
 import { dossierToMarkdown } from '../analysis/dossier.js';
-import { buildRequestBody, userMessage, splitReply } from './prompt.js';
+import { buildRequestBody, userMessage, splitReply, trimHistory } from './prompt.js';
 import { streamMessage } from './anthropicClient.js';
 import { engineLinesText } from './engineLines.js';
+import { TOOLS, MAX_TOOL_ROUNDS, resolveToolInput, gameOverText, formatToolResult } from './tools.js';
+import { Analyzer } from './analyzer.js';
 import { Speaker, Listener, SpokenTextFilter } from './speech.js';
 
 export class Coach {
@@ -18,6 +20,7 @@ export class Coach {
     #speaker = new Speaker();
     #listener = new Listener();
     #listening = false;
+    #analyzer = null;
 
     constructor(chessUI) {
         this.#chessUI = chessUI;
@@ -80,6 +83,7 @@ export class Coach {
         if (this.#abort) this.#abort.abort();
         this.#abort = null;
         this.#speaker.cancel();
+        if (this.#analyzer) this.#analyzer.stop();
         if (this.#listening) this.#listener.abort();
         this.#listening = false;
         this.#busy = false;
@@ -136,6 +140,26 @@ export class Coach {
         } catch { return ''; }
     }
 
+    async #runTool(call, round) {
+        const fail = text => ({ type: 'tool_result', tool_use_id: call.id, content: text, is_error: true });
+        if (call.name !== 'evaluate_position') return fail('Unknown tool.');
+        if (round >= MAX_TOOL_ROUNDS) return fail('Engine check limit reached for this question. Answer with what you already know.');
+        try {
+            const node = this.#chessUI.moveTree.currentNode;
+            const current = node.move?.after || node.fen;
+            const r = resolveToolInput(call.input, current);
+            if (r.error) return fail(r.error);
+            const over = gameOverText(r.fen);
+            if (over) return { type: 'tool_result', tool_use_id: call.id, content: over };
+            this.#analyzer ||= new Analyzer(() => this.#chessUI.settingsMenu.getSettingValue('engineType') || 'stockfish-17-lite');
+            const lines = await this.#analyzer.evaluate(r.fen, r.depth);
+            return { type: 'tool_result', tool_use_id: call.id, content: formatToolResult({ ...r, lines }) };
+        } catch (e) {
+            if (e && e.name === 'AbortError') throw e;
+            return fail('The engine could not evaluate that position right now.');
+        }
+    }
+
     async ask(question) {
         if (!this.#key) return this.#status('Enter your key first.', true);
         if (this.#busy) return this.#status('Still answering. Tap Stop first.', true);
@@ -146,41 +170,61 @@ export class Coach {
         this.#speaker.cancel();
         this.#bubble('user', question);
         const ctx = this.#boardCtx();
-        const history = [...this.#messages, userMessage(question, ctx, this.#engineText())];
+        const turnStart = [userMessage(question, ctx, this.#engineText())];
+        let msgs = [...trimHistory(this.#messages, 10), ...turnStart];
         const bubble = this.#bubble('coach', '…');
         const ac = this.#abort = new AbortController();
         const speakOn = () => $('#coach-speak').prop('checked') && this.#speaker.supported;
         const filter = new SpokenTextFilter();
         let shown = '';
+        const usage = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };
         this.#status('Thinking…');
 
         try {
-            const body = buildRequestBody({ dossierMarkdown: md, messages: history });
-            const res = await streamMessage({
-                apiKey: this.#key, body, signal: ac.signal,
-                onText: d => {
-                    shown += d;
-                    bubble.text(splitReply(shown).text || '…');
-                    if (speakOn()) filter.push(d).forEach(s => this.#speaker.speak(s));
-                },
-            });
-            if (speakOn()) filter.flush().forEach(s => this.#speaker.speak(s));
+            for (let round = 0; ; round++) {
+                const body = buildRequestBody({ dossierMarkdown: md, messages: msgs, tools: TOOLS });
+                const res = await streamMessage({
+                    apiKey: this.#key, body, signal: ac.signal,
+                    onText: d => {
+                        shown += d;
+                        bubble.text(splitReply(shown).text || '…');
+                        if (speakOn()) filter.push(d).forEach(s => this.#speaker.speak(s));
+                    },
+                });
+                for (const k of Object.keys(usage)) usage[k] += res.usage[k] || 0;
+                if (res.text) { shown += ' '; if (speakOn()) filter.push(' '); }
+                const assistantMsg = { role: 'assistant', content: res.content.length ? res.content : [{ type: 'text', text: '(no reply)' }] };
 
-            if (res.stopReason === 'refusal') {
-                bubble.text('The model declined to answer that. Try rephrasing.');
-                this.#status('Declined.', true);
-            } else {
-                const { text, commands } = splitReply(res.text);
-                bubble.text(text || '(no reply)');
-                this.#messages = [...history, { role: 'assistant', content: res.text || '(no reply)' }];
-                let note = '';
-                if (commands) {
-                    const r = this.#chessUI.commands.run(commands);
-                    note = r.applied ? ` Showed ${r.applied} thing${r.applied === 1 ? '' : 's'} on the board.` : '';
-                    if (r.errors && r.errors.length) note += ` ${r.errors.length} board command(s) ignored.`;
+                if (res.stopReason === 'tool_use') {
+                    const calls = res.content.filter(b => b.type === 'tool_use');
+                    const results = [];
+                    for (const call of calls) {
+                        this.#status('Checking with the engine…');
+                        results.push(await this.#runTool(call, round));
+                    }
+                    msgs = [...msgs, assistantMsg, { role: 'user', content: results }];
+                    this.#status('Thinking…');
+                    if (round > MAX_TOOL_ROUNDS + 1) throw new Error('Too many engine checks in one question.');
+                    continue;
                 }
-                const u = res.usage;
-                this.#status(`Tokens: ${u.input} in, ${u.cacheRead} cached, ${u.output} out.${note}`);
+
+                if (speakOn()) filter.flush().forEach(s => this.#speaker.speak(s));
+                if (res.stopReason === 'refusal') {
+                    bubble.text('The model declined to answer that. Try rephrasing.');
+                    this.#status('Declined.', true);
+                } else {
+                    const { text, commands } = splitReply(shown);
+                    bubble.text(text || '(no reply)');
+                    this.#messages = [...msgs, assistantMsg];
+                    let note = '';
+                    if (commands) {
+                        const r = this.#chessUI.commands.run(commands);
+                        note = r.applied ? ` Showed ${r.applied} thing${r.applied === 1 ? '' : 's'} on the board.` : '';
+                        if (r.errors && r.errors.length) note += ` ${r.errors.length} board command(s) ignored.`;
+                    }
+                    this.#status(`Tokens: ${usage.input} in, ${usage.cacheRead} cached, ${usage.output} out.${note}`);
+                }
+                break;
             }
         } catch (e) {
             if (e && e.name === 'AbortError') { /* user stopped */ }

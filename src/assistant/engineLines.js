@@ -35,10 +35,15 @@ export function pvToText(fen, pv, maxPlies = MAX_PLIES) {
     return parts.join(' ');
 }
 
-/** Text block with up to 3 engine lines (evals are from White's side), or '' if none. */
-export function engineLinesText(fen, lines) {
-    if (!fen || !lines || !lines.length) return '';
+/** Numbered rows for up to 3 engine lines (evals are from White's side). */
+export function linesRows(fen, lines) {
+    if (!fen || !lines || !lines.length) return [];
     const sorted = [...lines].sort((a, b) => a.id - b.id).slice(0, 3);
-    const rows = sorted.map((l, i) => `${i + 1}) ${fmt(l)} (White's view): ${pvToText(fen, l.pv)}`).filter(r => !r.endsWith(': '));
+    return sorted.map((l, i) => `${i + 1}) ${fmt(l)} (White's view): ${pvToText(fen, l.pv)}`).filter(r => !r.endsWith(': '));
+}
+
+/** Text block with up to 3 engine lines, or '' if none. */
+export function engineLinesText(fen, lines) {
+    const rows = linesRows(fen, lines);
     return rows.length ? `[Engine lines for this position, best first:\n${rows.join('\n')}]` : '';
 }

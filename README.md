@@ -154,6 +154,7 @@ Talk to an AI coach about the game you just analysed. Everything runs in your br
 
 - Tap **Tap to talk**, ask a question. Your speech is turned into text by the browser (Chrome on Android sends the audio to Google for this). You can also type.
 - The question, the game dossier and the position you are looking at are sent **directly to the Anthropic API** (model `claude-sonnet-5-5`). The reply is shown, spoken aloud, and any ```viewer block in it is applied to the board (arrows, highlights, `show N`) and not read out.
+- The coach can also run the in-browser Stockfish on any line it wants to check (an `evaluate_position` tool, at most a few calls per question). Only the moves/position it asks about are analysed locally; nothing extra leaves your browser except the tool result sent back to Anthropic.
 - You need your own Anthropic API key (console.anthropic.com; separate from a claude.ai subscription). Use a dedicated key with a low spend limit.
 
 **Key safety**

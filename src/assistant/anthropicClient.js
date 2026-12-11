@@ -38,7 +38,7 @@ export class SseParser {
 }
 
 /**
- * Streams a reply. Resolves { text, stopReason, usage }.
+ * Streams a reply. Resolves { text, stopReason, usage, content } (content = raw blocks, to be sent back unchanged).
  * onText(delta) is called for each piece of text.
  */
 export async function streamMessage({ apiKey, body, signal, onText, fetchImpl }) {
@@ -72,6 +72,7 @@ export async function streamMessage({ apiKey, body, signal, onText, fetchImpl })
     const decoder = new TextDecoder();
     const parser = new SseParser();
     let text = '', stopReason = null;
+    const blocks = [];
     const usage = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };
 
     const handle = ev => {
@@ -80,9 +81,26 @@ export async function streamMessage({ apiKey, body, signal, onText, fetchImpl })
             usage.input = u.input_tokens || 0;
             usage.cacheRead = u.cache_read_input_tokens || 0;
             usage.cacheWrite = u.cache_creation_input_tokens || 0;
-        } else if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') {
-            text += ev.delta.text;
-            onText && onText(ev.delta.text);
+        } else if (ev.type === 'content_block_start') {
+            const b = { ...ev.content_block };
+            if (b.type === 'tool_use') { b._json = ''; b.input = {}; }
+            blocks[ev.index] = b;
+        } else if (ev.type === 'content_block_delta') {
+            const b = blocks[ev.index];
+            const d = ev.delta || {};
+            if (d.type === 'text_delta') {
+                text += d.text;
+                if (b) b.text = (b.text || '') + d.text;
+                onText && onText(d.text);
+            } else if (d.type === 'input_json_delta' && b) b._json += d.partial_json || '';
+            else if (d.type === 'thinking_delta' && b) b.thinking = (b.thinking || '') + (d.thinking || '');
+            else if (d.type === 'signature_delta' && b) b.signature = (b.signature || '') + (d.signature || '');
+        } else if (ev.type === 'content_block_stop') {
+            const b = blocks[ev.index];
+            if (b && b.type === 'tool_use') {
+                try { b.input = b._json ? JSON.parse(b._json) : {}; } catch { b.input = {}; }
+                delete b._json;
+            }
         } else if (ev.type === 'message_delta') {
             if (ev.delta?.stop_reason) stopReason = ev.delta.stop_reason;
             if (ev.usage?.output_tokens != null) usage.output = ev.usage.output_tokens;
@@ -103,5 +121,5 @@ export async function streamMessage({ apiKey, body, signal, onText, fetchImpl })
         if (chunk.done) break;
         for (const ev of parser.feed(decoder.decode(chunk.value, { stream: true }))) handle(ev);
     }
-    return { text, stopReason, usage };
+    return { text, stopReason, usage, content: blocks.filter(Boolean) };
 }
