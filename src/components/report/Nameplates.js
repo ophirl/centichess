@@ -24,7 +24,7 @@ export class Nameplates {
             }
             const acc = analysis?.[side]?.accuracy;
             if (typeof acc === 'number' && Number.isFinite(acc) && acc > 0) {
-                $('<p>').addClass('np-accuracy').text(`${(acc * 100).toFixed(1)}% accuracy`).appendTo($profile);
+                $('<p>').addClass('np-accuracy').text(`Accuracy ${Math.round(acc * 100)}%`).appendTo($profile);
             }
         }
     }
