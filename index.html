@@ -5,6 +5,7 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: data:; worker-src 'self' blob:; connect-src 'self' https://api.anthropic.com https://lichess.org https://api.chess.com data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 	<title>Centichess</title>
 
 	<!-- Meta -->
@@ -139,6 +140,7 @@
 						<div class="tab-buttons">
 							<button class="tab-button active" data-tab="report">Report</button>
 							<button class="tab-button" data-tab="moves">Moves</button>
+							<button class="tab-button" data-tab="coach">Coach</button>
 							<button class="tab-button" data-tab="games">Games</button>
 							<button class="tab-button" data-tab="settings">Settings</button>
 						</div>
@@ -201,6 +203,31 @@
 							</div>
 							<div class="moves-container">
 								<div id="move-tree" class="move-tree"></div>
+							</div>
+						</div>
+						<div id="coach-tab" class="tab-panel">
+							<div class="top-content coach-panel">
+								<div class="command-title">Voice coach</div>
+								<div id="coach-key-row">
+									<p class="coach-note">Needs an Anthropic API key (console.anthropic.com, separate from a claude.ai plan). Use a dedicated key with a low spend limit. The key stays in this tab's memory only: never saved, never sent anywhere except api.anthropic.com. It is gone when you reload or close the tab.</p>
+									<input id="coach-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste API key">
+									<div class="dossier-buttons"><button id="coach-use-key" type="button">Use key</button></div>
+								</div>
+								<div id="coach-controls" hidden>
+									<button id="coach-mic" class="coach-mic" type="button" aria-label="Tap to talk">🎤 Tap to talk</button>
+									<div class="coach-typed">
+										<input id="coach-text" type="text" autocomplete="off" placeholder="Or type a question">
+										<button id="coach-send" type="button">Send</button>
+									</div>
+									<label class="dossier-verbose"><input type="checkbox" id="coach-speak" checked> Speak replies</label>
+									<div class="dossier-buttons">
+										<button id="coach-stop" type="button">Stop</button>
+										<button id="coach-reset" type="button">New conversation</button>
+									</div>
+								</div>
+								<div class="dossier-buttons"><button id="coach-forget-key" type="button" hidden>Forget key</button></div>
+								<div id="coach-status" class="dossier-status"></div>
+								<div id="coach-log" class="coach-log"></div>
 							</div>
 						</div>
 						<div id="games-tab" class="tab-panel">

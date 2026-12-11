@@ -147,3 +147,18 @@ After changing the dossier format, regenerate the schema file with `node tools/g
 
 ### License
 Centichess is CC0 (public domain). `libs/chess.js` keeps its BSD licence notice. The Stockfish engine files under `src/engines/` are GPL-licensed third-party software that the page loads as separate files; keep their licence terms in mind if you redistribute them.
+
+## Voice coach (Coach tab)
+
+Talk to an AI coach about the game you just analysed. Everything runs in your browser; there is no server.
+
+- Tap **Tap to talk**, ask a question. Your speech is turned into text by the browser (Chrome on Android sends the audio to Google for this). You can also type.
+- The question, the game dossier and the position you are looking at are sent **directly to the Anthropic API** (model `claude-sonnet-5-5`). The reply is shown, spoken aloud, and any ```viewer block in it is applied to the board (arrows, highlights, `show N`) and not read out.
+- You need your own Anthropic API key (console.anthropic.com; separate from a claude.ai subscription). Use a dedicated key with a low spend limit.
+
+**Key safety**
+- The key is kept in memory of the open tab only. It is never written to localStorage, cookies, the URL, the dossier or any log, and it is only sent to `https://api.anthropic.com`. Reloading the page or pressing **Forget key** removes it.
+- A Content-Security-Policy in `index.html` allows network access only to this site, api.anthropic.com, lichess.org and api.chess.com, and blocks inline scripts.
+- Player names from imported games are escaped before display. `window.centichessApp` is only exposed with `?debug=1`.
+
+Tests: `node tests/assistant.test.mjs`.

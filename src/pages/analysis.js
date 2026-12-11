@@ -1,6 +1,7 @@
 import { GameLoader } from '../components/games/GameLoader.js';
 import { ChessUI } from '../components/ChessUI.js';
 import { GameGraph } from '../components/report/GameGraph.js';
+import { Coach } from '../assistant/Coach.js';
 
 async function loadPlayerData(white, black) {
     if (!white || !black) return;
@@ -26,6 +27,7 @@ async function loadPlayerData(white, black) {
 // Initialize the application when the document is ready
 $(document).ready(async () => {
     const chessUI = new ChessUI();
+    chessUI.coach = new Coach(chessUI);
     let game;
     
     // Check if there's a PGN parameter in the URL
@@ -43,7 +45,8 @@ $(document).ready(async () => {
         }
     }
 
-    window.centichessApp = chessUI; // handy for debugging and tests
+    // Debug handle only on request (?debug=1), so page scripts cannot reach app internals by default
+    if (urlParams.get('debug') === '1') window.centichessApp = chessUI;
     const loaded = chessUI.load(game);
     loadPlayerData(game.white, game.black);
 
