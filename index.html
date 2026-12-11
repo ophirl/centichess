@@ -138,11 +138,11 @@
 				<div class="sidebar">
 					<div class="sidebar-header">
 						<div class="tab-buttons">
-							<button class="tab-button active" data-tab="report">Report</button>
-							<button class="tab-button" data-tab="moves">Moves</button>
-							<button class="tab-button" data-tab="coach">Coach</button>
-							<button class="tab-button" data-tab="games">Games</button>
-							<button class="tab-button" data-tab="settings">Settings</button>
+							<button class="tab-button active" data-tab="report"><svg class="tab-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="tab-label">Report</span></button>
+							<button class="tab-button" data-tab="moves"><svg class="tab-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span class="tab-label">Moves</span></button>
+							<button class="tab-button" data-tab="coach"><svg class="tab-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="tab-label">Coach</span></button>
+							<button class="tab-button" data-tab="games"><svg class="tab-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg><span class="tab-label">Games</span></button>
+							<button class="tab-button" data-tab="settings"><svg class="tab-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span class="tab-label">Settings</span></button>
 						</div>
 						<div class="evaluation-progress-container">
 							<div class="evaluation-progress-bar">
@@ -319,20 +319,20 @@
 
 					<div class="bottom-content blur-content">
 						<div class="controls">
-							<button id="restart"><svg xmlns="http://www.w3.org/2000/svg"
+							<button id="restart" type="button" aria-label="Go to start"><svg xmlns="http://www.w3.org/2000/svg"
 									viewBox="0 0 320 512"><!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.-->
 									<path
 										d="M267.5 440.6c9.5 7.9 22.8 9.7 34.1 4.4s18.4-16.6 18.4-29l0-320c0-12.4-7.2-23.7-18.4-29s-24.5-3.6-34.1 4.4l-192 160L64 241 64 96c0-17.7-14.3-32-32-32S0 78.3 0 96L0 416c0 17.7 14.3 32 32 32s32-14.3 32-32l0-145 11.5 9.6 192 160z"
 										fill="currentColor" />
 								</svg></button>
-							<button id="backward"><svg xmlns="http://www.w3.org/2000/svg"
+							<button id="backward" type="button" aria-label="Previous move"><svg xmlns="http://www.w3.org/2000/svg"
 									viewBox="0 0 448 512"><!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.-->
 									<path
 										d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.2 288 416 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-306.7 0L214.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"
 										fill="currentColor" />
 								</svg></button>
 							<div class="quick-menu-container">
-								<button id="popup-quick-menu"><svg xmlns="http://www.w3.org/2000/svg"
+								<button id="popup-quick-menu" type="button" aria-label="More options"><svg xmlns="http://www.w3.org/2000/svg"
 										viewBox="0 0 448 512"><!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.-->
 										<path
 											d="M0 96C0 78.3 14.3 64 32 64l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 128C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 288c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32L32 448c-17.7 0-32-14.3-32-32s14.3-32 32-32l384 0c17.7 0 32 14.3 32 32z" 
@@ -365,13 +365,15 @@
 									</div>
 								</div>
 							</div>
-							<button id="forward"><svg xmlns="http://www.w3.org/2000/svg"
+							<button id="flip" class="mobile-extra" type="button" aria-label="Flip board"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v14M3 14l4 4 4-4M17 20V6M13 10l4-4 4 4"/></svg></button>
+							<button id="autoplay" class="mobile-extra" type="button" aria-label="Play moves automatically" aria-pressed="false"><svg class="icon-play" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><svg class="icon-pause" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+							<button id="forward" type="button" aria-label="Next move"><svg xmlns="http://www.w3.org/2000/svg"
 									viewBox="0 0 448 512"><!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.-->
 									<path
 										d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"
 										fill="currentColor" />
 								</svg></button>
-							<button id="skip-to-end"><svg xmlns="http://www.w3.org/2000/svg"
+							<button id="skip-to-end" type="button" aria-label="Go to end"><svg xmlns="http://www.w3.org/2000/svg"
 									viewBox="0 0 320 512"><!--!Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2025 Fonticons, Inc.-->
 									<path
 										d="M52.5 440.6c-9.5 7.9-22.8 9.7-34.1 4.4S0 428.4 0 416L0 96C0 83.6 7.2 72.3 18.4 67s24.5-3.6 34.1 4.4l192 160L256 241l0-145c0-17.7 14.3-32 32-32s32 14.3 32 32l0 320c0 17.7-14.3 32-32 32s-32-14.3-32-32l0-145-11.5 9.6-192 160z"

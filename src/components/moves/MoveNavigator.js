@@ -1,3 +1,4 @@
+import { KeyMoments } from './KeyMoments.js';
 import { PositionFacts } from './PositionFacts.js';
 import { MoveInformation } from './MoveInformation.js';
 import { EvaluationBar } from '../board/EvaluationBar.js';
@@ -20,6 +21,15 @@ export class MoveNavigator {
         $("#restart").on("click", () => this.handleRestart());
         $("#skip-to-end").on("click", () => this.handleSkipToEnd());
         $("#fen-to-clipboard").on("click", () => this.handleCopyFenToClipboard());
+
+        // Autoplay and key moments (mobile buttons)
+        $("#autoplay").on("click", () => this.toggleAutoplay());
+        $("#forward, #backward, #restart, #skip-to-end, #flip-board").on("click", () => this.stopAutoplay());
+        $(document).on("click", ".key-moments-btn", () => {
+            this.stopAutoplay();
+            const target = KeyMoments.next(this.chessUI.moveTree);
+            if (target) this.handleTreeNodeClick(target);
+        });
 
         // Quick menu handlers
         $("#popup-quick-menu").on("click", (e) => this.handleQuickMenuToggle(e));
@@ -72,7 +82,7 @@ export class MoveNavigator {
             EvaluationBar.updateEvaluationBar(node);
         }
 
-        MoveInformation.updateMoveInfo(node, this.chessUI.moveTree.getPreviousMove());
+        MoveInformation.updateMoveInfo(node, this.chessUI.moveTree.getPreviousMove(), this.chessUI.moveTree);
         PositionFacts.render(this.chessUI.facts, this.chessUI.moveTree.getNodeIndex(node));
 
         EngineLines.updateEngineLines(
@@ -86,6 +96,26 @@ export class MoveNavigator {
         
         // Update clocks
         Clock.updateFromMoveTree(this.chessUI.moveTree, this.chessUI.board.flipped, this.chessUI.game?.pgn);
+    }
+
+    toggleAutoplay() {
+        this.autoplayTimer ? this.stopAutoplay() : this.startAutoplay();
+    }
+
+    startAutoplay() {
+        if (this.autoplayTimer) return;
+        if (!this.chessUI.moveTree.getNextMove()) this.handleRestart(); // at the end: start over
+        this.autoplayTimer = setInterval(() => {
+            if (!this.chessUI.moveTree.getNextMove()) return this.stopAutoplay();
+            this.handleForwardMove();
+        }, 1200);
+        $("#autoplay").attr({ "aria-pressed": "true", "aria-label": "Pause automatic play" });
+    }
+
+    stopAutoplay() {
+        if (this.autoplayTimer) clearInterval(this.autoplayTimer);
+        this.autoplayTimer = null;
+        $("#autoplay").attr({ "aria-pressed": "false", "aria-label": "Play moves automatically" });
     }
 
     handleForwardMove() {
@@ -134,6 +164,7 @@ export class MoveNavigator {
     }
 
     handleRestart() {
+        if (this.autoplayTimer) this.stopAutoplay();
         this.chessUI.board.fen();
 
         this.chessUI.moveTree.navigateTo('root');

@@ -52,6 +52,8 @@ export const Css = {
 	SELECTED: 'selected-square',
 	DROPPABLE: 'ui-droppable-active',
 	JUST_MOVED: 'just-moved',
+	MOVE_ORIGIN: 'move-origin',
+	MOVE_DEST: 'move-dest',
 	DROPPABLE_HOVER: 'ui-droppable-hover'
 };
 
@@ -1615,6 +1617,8 @@ export class Chessboard {
 		if (classes) {
 			DOMUtils.addClass(to, Css.JUST_MOVED);
 			DOMUtils.addClass(from, Css.JUST_MOVED);
+			DOMUtils.addClass(to, Css.MOVE_DEST);
+			DOMUtils.addClass(from, Css.MOVE_ORIGIN);
 		}
 	}
 
@@ -1856,6 +1860,9 @@ export class Chessboard {
 
 		DOMUtils.addClass(to, `board-classification ${trueClassification.class}`);
 		DOMUtils.addClass(from, `board-classification ${trueClassification.class}`);
+		// markers so styles can make the destination square stand out more than the origin
+		DOMUtils.addClass(to, Css.MOVE_DEST);
+		DOMUtils.addClass(from, Css.MOVE_ORIGIN);
 
 		const index = this.getSquareIndex(to);
 		const col = index % 8;

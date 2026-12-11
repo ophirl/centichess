@@ -1,5 +1,6 @@
 import { Chess } from "../../../libs/chess.js";
 import { Classification } from "../../classification/MoveClassifier.js";
+import { KeyMoments } from "./KeyMoments.js";
 
 export const IgnoredSuggestionTypes = [
     Classification.BRILLIANT.type,
@@ -32,7 +33,7 @@ export class MoveInformation {
      * @param {Object} node - The current move node.
      * @param {Object} prevNode - The previous move node.
      */
-    static updateMoveInfo(node, prevNode) {
+    static updateMoveInfo(node, prevNode, moveTree = null) {
         const $moveInfo = $(".move-info").empty();
 
         // Show placeholder when at the root node or have no move data
@@ -40,6 +41,7 @@ export class MoveInformation {
             $("<div>").addClass("move-info-placeholder")
                 .text("Select a move to see its classification.")
                 .appendTo($moveInfo);
+            KeyMoments.appendButton($moveInfo, moveTree);
             return;
         }
 
@@ -98,5 +100,6 @@ export class MoveInformation {
 
         // Add the container to the move-info div
         $moveInfo.append($moveInfoContainer);
+        KeyMoments.appendButton($moveInfo, moveTree);
     }
 }

@@ -19,6 +19,7 @@ import { SidebarOverlay } from './report/SidebarOverlay.js';
 import { GameClassifier } from '../classification/GameClassifier.js';
 import { SettingsMenu } from './settings/SettingsMenu.js';
 import { PositionFacts } from './moves/PositionFacts.js';
+import { Nameplates } from './report/Nameplates.js';
 import { DossierPanel } from './report/DossierPanel.js';
 import { CommandRunner } from '../commands/CommandRunner.js';
 
@@ -93,6 +94,7 @@ export class ChessUI {
 
     async load(game) {
         this.facts = null;
+        Nameplates.clear();
         if (this.coach) this.coach.onGameLoaded();
         DossierPanel.setEnabled(false);
         PositionFacts.render(null, -1);
@@ -157,6 +159,8 @@ export class ChessUI {
         MoveEvaluator.applyClassificationsToMoveTree(this.moveTree, analysis.moves, this.game.pgn);
         GameGraph.setAnalysis(analysis);
         GameStats.render('.game-stats', analysis, game.white.name, game.black.name);
+        Nameplates.render(analysis, game);
+        MoveInformation.updateMoveInfo(this.moveTree.mainline[0], this.moveTree.mainline[0], this.moveTree);
 
         this.moveTree.render('move-tree', (node) => {
             this.moveNavigator.handleTreeNodeClick(node);
