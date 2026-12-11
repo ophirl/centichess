@@ -20,6 +20,7 @@ export class Coach {
     #speaker = new Speaker();
     #listener = new Listener();
     #listening = false;
+    #boardReport = '';
     #analyzer = null;
 
     constructor(chessUI) {
@@ -32,6 +33,7 @@ export class Coach {
         this.#cancelAll();
         this.#messages = [];
         this.#dossierCache = { id: null, md: null };
+        this.#boardReport = '';
         $('#coach-log').empty();
         this.#status('');
     }
@@ -133,6 +135,14 @@ export class Coach {
         return { ply: idx, san: node.san, fen: node.move?.after || node.fen || ui.board.fen() };
     }
 
+    /** What the app tells the model next turn, since it cannot see the board. */
+    #makeReport(commands, r) {
+        const b = this.#chessUI.board;
+        const marks = `${b.arrows?.length ?? 0} arrow(s) and ${b.highlights?.length ?? 0} highlighted square(s) are now on the board`;
+        const bad = r.errors && r.errors.length ? ` Rejected: ${r.errors.join(' | ')}.` : '';
+        return `[Your last board commands: ${r.applied} applied.${bad} ${marks}.]`;
+    }
+
     #engineText() {
         try {
             const node = this.#chessUI.moveTree.currentNode;
@@ -175,7 +185,9 @@ export class Coach {
         this.#speaker.cancel();
         this.#bubble('user', question);
         const ctx = this.#boardCtx();
-        const turnStart = [userMessage(question, ctx, this.#engineText())];
+        const extra = [this.#boardReport, this.#engineText()].filter(Boolean).join('\n');
+        this.#boardReport = '';
+        const turnStart = [userMessage(question, ctx, extra)];
         let msgs = [...trimHistory(this.#messages, 10), ...turnStart];
         const bubble = this.#bubble('coach', '…');
         const ac = this.#abort = new AbortController();
@@ -223,7 +235,8 @@ export class Coach {
                     this.#messages = [...msgs, assistantMsg];
                     let note = '';
                     if (commands) {
-                        const r = this.#chessUI.commands.run(commands);
+                        const r = await this.#chessUI.commands.run(commands);
+                        this.#boardReport = this.#makeReport(commands, r);
                         note = r.applied ? ` Showed ${r.applied} thing${r.applied === 1 ? '' : 's'} on the board.` : '';
                         if (r.errors && r.errors.length) note += ` ${r.errors.length} board command(s) ignored.`;
                     }
