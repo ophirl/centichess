@@ -19,6 +19,7 @@ import { SidebarOverlay } from './report/SidebarOverlay.js';
 import { GameClassifier } from '../classification/GameClassifier.js';
 import { SettingsMenu } from './settings/SettingsMenu.js';
 import { PositionFacts } from './moves/PositionFacts.js';
+import { DossierPanel } from './report/DossierPanel.js';
 
 /**
  * Manages UI interactions and board state
@@ -44,6 +45,7 @@ export class ChessUI {
         }, this.chess);
 
         this.settingsMenu.init(this.board);
+        DossierPanel.bind(this);
         this.board.setOption({ isInteractive: false });
 
         this.moveTree = new MoveTree();
@@ -87,6 +89,7 @@ export class ChessUI {
 
     async load(game) {
         this.facts = null;
+        DossierPanel.setEnabled(false);
         PositionFacts.render(null, -1);
         this.moveNavigator.handleRestart();
 
@@ -133,6 +136,8 @@ export class ChessUI {
         // Store analysis for click callback
         this.analysis = analysis;
         this.facts = analysis.facts || null;
+        this.dossierInfo = { engineLabel: analysis.moves[0]?.engine, depth: Number(engineDepth) };
+        DossierPanel.setEnabled(!!this.facts);
         PositionFacts.render(this.facts, 0);
 
         const graphedMoves = analysis.moves.map(move => move.graph / 100);

@@ -185,6 +185,15 @@ export class MoveEvaluator {
                             engineName = "Failed Evaluation";
                         }
                         
+                        // Safety net: if the engine produced nothing (e.g. it crashed and
+                        // swapped itself for a fallback), try this position once more.
+                        if ((!lines || lines.length === 0) && !new Chess(move.fen).isGameOver()) {
+                            try {
+                                const retry = await worker.evaluate(move.fen, depth);
+                                if (retry && retry.length) { lines = retry; engineName = worker.engine.name; }
+                            } catch (retryError) { /* keep the empty result */ }
+                        }
+
                         move.lines = lines;
                         move.engine = engineName;
                         moves[move.i] = move; // Store at original index position
