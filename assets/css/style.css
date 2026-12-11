@@ -1397,6 +1397,9 @@ select {
 }
 
 .key-moments-btn { display: none; }
+.eval-card-head { display: none; }
+.report-move-card { display: none; }
+.quick-menu-item.mobile-only-item { display: none; }
 
 .move-info-placeholder {
     color: var(--text-secondary);
@@ -2175,6 +2178,292 @@ select {
     #game-analysis-graph {
         touch-action: manipulation;
         cursor: pointer;
+    }
+
+    /* ======================================================================
+       Review screen redesign (mobile): one-screen layout, green accent
+       ====================================================================== */
+    body {
+        --accent: #3ddc97;
+        --accent-ink: #0f1316;
+        --m-bg: #0f1316;
+        --m-card: #181e23;
+        --m-line: #262e35;
+        --m-line-strong: #2f3a43;
+        --m-text: #e8edf0;
+        --m-muted: #93a0aa;
+        --m-nav: #12171b;
+        --board-size: calc(100vw - 40px);
+    }
+
+    html, body {
+        background-image: none;
+        background-color: var(--m-bg);
+        color: var(--m-text);
+    }
+
+    .header {
+        background: var(--m-bg);
+        box-shadow: none;
+    }
+
+    .main-panel {
+        padding-top: 64px;
+        gap: 0;
+    }
+
+    .chess-container {
+        width: 100%;
+        align-items: stretch;
+    }
+
+    /* Nameplates sit directly on the page */
+    .nameplate {
+        box-sizing: border-box;
+        background-color: transparent;
+        height: 48px;
+        padding-right: 12px;
+    }
+
+    .nameplate.bottom {
+        height: 52px;
+    }
+
+    .clock {
+        padding-right: 0;
+    }
+
+    .clock-time {
+        background-color: var(--m-card);
+        border: 1px solid var(--m-line);
+        font-size: 15px;
+        padding: 5px 10px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .profile .rating,
+    .np-accuracy {
+        color: var(--m-muted);
+    }
+
+    .np-won {
+        background-color: var(--accent);
+        color: var(--accent-ink);
+    }
+
+    /* Board with a slim vertical evaluation bar on its left */
+    .chess-box {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 0 12px;
+        background-color: transparent;
+    }
+
+    .eval-bar-container {
+        width: 10px;
+        height: auto;
+        max-width: none;
+        padding: 0;
+        display: block;
+        flex: none;
+    }
+
+    .eval-bar,
+    .eval-bar.flipped {
+        width: 10px;
+        height: var(--board-size);
+        max-height: none;
+        border-radius: 5px;
+        border: 1px solid #6b7882;
+        transform: rotate(180deg);
+    }
+
+    .eval-bar.flipped {
+        transform: none;
+    }
+
+    .eval-text {
+        display: none;
+    }
+
+    #chessboard {
+        width: var(--board-size);
+        height: var(--board-size);
+        max-width: none;
+        max-height: none;
+        border-radius: 6px;
+        overflow: hidden;
+        background-color: transparent;
+    }
+
+    /* Sidebar becomes plain page content made of cards */
+    .sidebar,
+    .sidebar-header,
+    .tab-content {
+        background-color: transparent;
+        box-shadow: none;
+    }
+
+    .evaluation-progress-container {
+        background-color: var(--m-bg);
+    }
+
+    .top-content {
+        margin: 12px 12px 0 12px;
+        padding: 12px;
+        background-color: var(--m-card);
+        border: 1px solid var(--m-line);
+        border-radius: 12px;
+        box-shadow: none;
+    }
+
+    /* Evaluation card: title row + graph, one card */
+    .eval-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 8px 12px 0 12px;
+        padding: 8px 12px 0;
+        background-color: var(--m-card);
+        border: 1px solid var(--m-line);
+        border-bottom: 0;
+        border-radius: 12px 12px 0 0;
+    }
+
+    .eval-card-title {
+        color: var(--m-muted);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+    }
+
+    .eval-card-value {
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .game-graph {
+        margin-top: 0;
+        padding: 0 12px 6px;
+        border-top: 0;
+        border-radius: 0 0 12px 12px;
+        height: 64px;
+        box-sizing: border-box;
+        min-height: 0;
+    }
+
+    #game-analysis-graph {
+        height: 58px;
+    }
+
+    /* Move card: classification + key moments */
+    .report-move-card {
+        display: flex;
+    }
+
+    .move-info {
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 8px 8px 12px;
+    }
+
+    .move-info .move-classification-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .move-info .classification-line {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1px;
+    }
+
+    .move-info .perfect-move-alternative {
+        margin: 0;
+        text-align: left;
+        font-size: 12px;
+        color: var(--m-muted);
+    }
+
+    .move-info .move-info-placeholder {
+        text-align: left;
+        padding: 0;
+        font-size: 13px;
+        color: var(--m-muted);
+    }
+
+    .key-moments-btn {
+        flex: none;
+        width: auto;
+        height: 44px;
+        margin: 0;
+        padding: 0 12px;
+        border: 1px solid var(--m-line-strong);
+        border-radius: 10px;
+        background-color: var(--m-bg);
+        color: var(--m-text);
+        font-size: 12px;
+    }
+
+    /* Controls: flip / previous / play / next (+ a small menu for the rest) */
+    .bottom-content {
+        background-color: var(--m-bg);
+        box-shadow: none;
+        padding: 12px;
+    }
+
+    .controls {
+        gap: 8px;
+    }
+
+    .controls button {
+        background-color: var(--m-card);
+        border: 1px solid var(--m-line);
+        border-radius: 12px;
+        min-height: 52px;
+        transform: none;
+        box-shadow: none;
+    }
+
+    #restart,
+    #skip-to-end {
+        display: none;
+    }
+
+    #flip { order: 1; flex: 1 1 0; }
+    #backward { order: 2; flex: 1.4 1 0; }
+    #autoplay { order: 3; flex: 1 1 0; }
+    #forward { order: 4; flex: 1.4 1 0; background-color: var(--accent); border: 0; color: var(--accent-ink); }
+    #forward:hover { background-color: var(--accent); }
+    #forward svg { color: var(--accent-ink); }
+    .controls .quick-menu-container { order: 5; flex: 0 0 52px; min-width: 52px; }
+    .controls .quick-menu-container button { width: 100%; min-width: 52px; }
+
+    .quick-menu-item.mobile-only-item {
+        display: flex;
+    }
+
+    /* Bottom navigation */
+    .tab-buttons {
+        background-color: var(--m-nav);
+        border-top: 1px solid var(--m-line);
+    }
+
+    .tab-button,
+    .tab-button.active {
+        box-shadow: none;
+    }
+
+    .tab-button.active {
+        color: var(--accent);
+    }
+
+    /* Classification badge: accent circle look for the best moves on the board */
+    .key-moments-btn:active {
+        background-color: var(--m-card);
     }
 }
 

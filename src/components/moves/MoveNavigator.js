@@ -31,6 +31,10 @@ export class MoveNavigator {
             if (target) this.handleTreeNodeClick(target);
         });
 
+        // Extra items in the quick menu (mobile only: the bar shows just flip / back / play / next)
+        $("#restart-menu").on("click", () => $("#restart").trigger("click"));
+        $("#skip-menu").on("click", () => $("#skip-to-end").trigger("click"));
+
         // Quick menu handlers
         $("#popup-quick-menu").on("click", (e) => this.handleQuickMenuToggle(e));
         $("#share-fen").on("click", () => this.handleShareFen());
