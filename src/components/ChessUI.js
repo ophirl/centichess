@@ -18,6 +18,7 @@ import { Classification } from '../classification/MoveClassifier.js';
 import { SidebarOverlay } from './report/SidebarOverlay.js';
 import { GameClassifier } from '../classification/GameClassifier.js';
 import { SettingsMenu } from './settings/SettingsMenu.js';
+import { PositionFacts } from './moves/PositionFacts.js';
 
 /**
  * Manages UI interactions and board state
@@ -78,7 +79,15 @@ export class ChessUI {
         Clock.resetClocks();
     }
 
+    /** Which side the person using the app played: 'white', 'black' or null (not set). */
+    getUserSide() {
+        const v = $('#user-side').val();
+        return v === 'white' || v === 'black' ? v : null;
+    }
+
     async load(game) {
+        this.facts = null;
+        PositionFacts.render(null, -1);
         this.moveNavigator.handleRestart();
 
         this.game = game;
@@ -123,6 +132,8 @@ export class ChessUI {
 
         // Store analysis for click callback
         this.analysis = analysis;
+        this.facts = analysis.facts || null;
+        PositionFacts.render(this.facts, 0);
 
         const graphedMoves = analysis.moves.map(move => move.graph / 100);
 

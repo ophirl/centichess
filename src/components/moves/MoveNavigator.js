@@ -1,3 +1,4 @@
+import { PositionFacts } from './PositionFacts.js';
 import { MoveInformation } from './MoveInformation.js';
 import { EvaluationBar } from '../board/EvaluationBar.js';
 import { EngineLines } from './EngineLines.js';
@@ -72,6 +73,7 @@ export class MoveNavigator {
         }
 
         MoveInformation.updateMoveInfo(node, this.chessUI.moveTree.getPreviousMove());
+        PositionFacts.render(this.chessUI.facts, this.chessUI.moveTree.getNodeIndex(node));
 
         EngineLines.updateEngineLines(
             node, 
@@ -139,6 +141,7 @@ export class MoveNavigator {
 
         GameGraph.updateCurrentMoveNumber(0);
         EvaluationBar.updateEvaluationBar();
+        PositionFacts.render(this.chessUI.facts || null, this.chessUI.facts ? 0 : -1);
         EngineLines.updateEngineLines(
             this.chessUI.moveTree.currentNode, 
             this.chessUI.moveTree, 

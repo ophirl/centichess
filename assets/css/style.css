@@ -3273,3 +3273,34 @@ select {
     border-right: 7px solid transparent;
     border-top: 7px solid var(--dark-border);
 }
+
+/*===================================*\
+ * #FACTS PANEL + "I PLAYED" PICKER
+\*===================================*/
+.user-side-picker {
+    padding: 8px 10px;
+    background-color: var(--sidebar-inner-base);
+    border-radius: 8px;
+    box-shadow: var(--shadow-1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.user-side-picker select {
+    font: inherit;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+.position-facts {
+    padding: 8px 10px;
+    background-color: var(--sidebar-inner-base);
+    border-radius: 8px;
+    box-shadow: var(--shadow-1);
+    font-size: 13px;
+    max-height: 40vh;
+    overflow-y: auto;
+}
+.facts-head { color: var(--text-secondary); margin-bottom: 6px; }
+.facts-row { display: flex; gap: 8px; padding: 2px 0; flex-wrap: wrap; }
+.facts-key { min-width: 110px; color: var(--text-secondary); }
+.facts-val { flex: 1; word-break: break-word; }

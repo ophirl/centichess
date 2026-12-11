@@ -3,6 +3,7 @@ import { GamePhase } from "../classification/GamePhase.js";
 import { MoveAnnotator } from "../classification/MoveAnnotator.js";
 import { MoveClassifier, Classification } from "../classification/MoveClassifier.js";
 import { Engine } from "./Engine.js";
+import { buildGameFacts } from "../analysis/facts.js";
 
 
 // import { Engine } from './Engine.js';
@@ -356,7 +357,19 @@ export class MoveEvaluator {
             phaseClassifications.black[phaseName] = getClassification(blackAccuracy, blackBrilliant, blackGreat);
         });
 
+        // Fact layer: measured facts for every position (never allowed to break the analysis)
+        let facts = null;
+        try {
+            facts = buildGameFacts({
+                sans: moves.map(m => m.move),
+                lines: [MoveEvaluator.startPositionEvaluation.lines, ...moves.map(m => m.lines)],
+            });
+        } catch (error) {
+            console.error("Fact layer failed:", error);
+        }
+
         return {
+            facts,
             white: {
                 accuracy: whiteAccuracy,
                 counts: whiteCounts,
