@@ -8,6 +8,7 @@ import { streamMessage } from './anthropicClient.js';
 import { engineLinesText } from './engineLines.js';
 import { TOOLS, MAX_TOOL_ROUNDS, resolveToolInput, gameOverText, formatToolResult } from './tools.js';
 import { Analyzer } from './analyzer.js';
+import { Memory } from './memory.js';
 import { Speaker, Listener, SpokenTextFilter } from './speech.js';
 
 export class Coach {
@@ -20,6 +21,7 @@ export class Coach {
     #speaker = new Speaker();
     #listener = new Listener();
     #listening = false;
+    #memory = new Memory();
     #boardReport = '';
     #analyzer = null;
 
@@ -27,6 +29,7 @@ export class Coach {
         this.#chessUI = chessUI;
         this.#bind();
         this.#refreshUi();
+        this.#loadMemory();
     }
 
     onGameLoaded() {
@@ -38,7 +41,42 @@ export class Coach {
         this.#status('');
     }
 
+    async #loadMemory() {
+        const r = await this.#memory.load();
+        this.#memStatus(r.ok ? this.#memSummary() : r.error, !r.ok);
+    }
+
+    #memSummary() {
+        const n = (this.#memory.text.match(/^- /gm) || []).length;
+        return `Notebook: ${n} note${n === 1 ? '' : 's'}${this.#memory.connected ? ' (can save)' : ' (read only: add a GitHub token to let the coach save notes)'}.`;
+    }
+
+    #memStatus(text, isError = false) { $('#coach-mem-status').text(text).toggleClass('error', !!isError); }
+
     #bind() {
+        $('#coach-use-token').on('click', async () => {
+            const el = $('#coach-token');
+            const v = String(el.val() || '').trim();
+            el.val('');
+            if (!v) return this.#memStatus('Paste the GitHub token first.', true);
+            this.#memory.setToken(v);
+            const r = await this.#memory.load();
+            if (!r.ok) { this.#memory.forgetToken(); return this.#memStatus(r.error, true); }
+            $('#coach-token-row').prop('hidden', true);
+            $('#coach-forget-token').prop('hidden', false);
+            this.#memStatus(this.#memSummary());
+        });
+        $('#coach-forget-token').on('click', async () => {
+            this.#memory.forgetToken();
+            $('#coach-token').val('');
+            $('#coach-token-row').prop('hidden', false);
+            $('#coach-forget-token').prop('hidden', true);
+            await this.#loadMemory();
+        });
+        $('#coach-view-notes').on('click', () => {
+            const box = $('#coach-notes-view');
+            box.text(this.#memory.text || '(no notes yet)').prop('hidden', !box.prop('hidden'));
+        });
         $('#coach-use-key').on('click', () => {
             const el = $('#coach-key');
             const v = String(el.val() || '').trim();
@@ -157,6 +195,13 @@ export class Coach {
 
     async #runTool(call, round) {
         const fail = text => ({ type: 'tool_result', tool_use_id: call.id, content: text, is_error: true });
+        if (call.name === 'save_note') {
+            const r = await this.#memory.save(call.input?.note);
+            if (!r.ok) { this.#bubble('note', `Could not save note: ${r.error}`); return fail(r.error); }
+            this.#bubble('note', `📝 Saved note: ${r.note}`);
+            this.#memStatus(this.#memSummary());
+            return { type: 'tool_result', tool_use_id: call.id, content: 'Saved.' };
+        }
         if (call.name !== 'evaluate_position') return fail('Unknown tool.');
         if (round >= MAX_TOOL_ROUNDS) return fail('Engine check limit reached for this question. Answer with what you already know.');
         try {
@@ -199,7 +244,7 @@ export class Coach {
 
         try {
             for (let round = 0; ; round++) {
-                const body = buildRequestBody({ dossierMarkdown: md, messages: msgs, tools: TOOLS });
+                const body = buildRequestBody({ dossierMarkdown: md, messages: msgs, tools: TOOLS, memoryText: this.#memory.text });
                 const res = await streamMessage({
                     apiKey: this.#key, body, signal: ac.signal,
                     onText: d => {

@@ -5,7 +5,7 @@
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: data:; worker-src 'self' blob:; connect-src 'self' https://api.anthropic.com https://lichess.org https://api.chess.com data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+	<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' blob: data:; worker-src 'self' blob:; connect-src 'self' https://api.anthropic.com https://api.github.com https://lichess.org https://api.chess.com data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 	<title>Centichess</title>
 
 	<!-- Meta -->
@@ -226,6 +226,17 @@
 									</div>
 								</div>
 								<div class="dossier-buttons"><button id="coach-forget-key" type="button" hidden>Forget key</button></div>
+								<details class="coach-memory">
+									<summary>Coach notebook (saved in the repo)</summary>
+									<div id="coach-token-row">
+										<p class="coach-note">Optional, lets the coach save notes to <code>coach-memory/notes.md</code> in this repository (public, so chess notes only). Paste a GitHub fine-grained token limited to this one repository with Contents: read and write. Like the other key it stays in this tab's memory only.</p>
+										<input id="coach-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="GitHub token">
+										<div class="dossier-buttons"><button id="coach-use-token" type="button">Use token</button></div>
+									</div>
+									<div class="dossier-buttons"><button id="coach-forget-token" type="button" hidden>Forget token</button><button id="coach-view-notes" type="button">View notes</button></div>
+									<pre id="coach-notes-view" class="coach-notes-view" hidden></pre>
+									<div id="coach-mem-status" class="dossier-status"></div>
+								</details>
 								<div id="coach-status" class="dossier-status"></div>
 								<div id="coach-log" class="coach-log"></div>
 							</div>

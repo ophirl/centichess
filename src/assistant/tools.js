@@ -21,6 +21,13 @@ export const TOOLS = [{
 }];
 
 /** Works out which position to evaluate. Returns { fen, played, depth } or { error }. */
+export const SAVE_NOTE_TOOL = {
+    name: 'save_note',
+    description: "Saves one short note (max 300 characters) to your persistent notebook, which is shown to you at the start of future sessions. Use for the person's rules/preferences and durable patterns in their play. Never store secrets or personal details.",
+    input_schema: { type: 'object', properties: { note: { type: 'string', description: 'One short sentence.' } }, required: ['note'] },
+};
+TOOLS.push(SAVE_NOTE_TOOL);
+
 export function resolveToolInput(input, currentFen) {
     const inp = input && typeof input === 'object' ? input : {};
     const depth = Math.min(16, Math.max(8, Math.round(Number(inp.depth)) || DEFAULT_DEPTH));
