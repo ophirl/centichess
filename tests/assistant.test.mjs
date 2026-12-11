@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { buildSystem, boardContext, userMessage, trimHistory, buildRequestBody, splitReply, MODEL } from '../src/assistant/prompt.js';
+import { SseParser, streamMessage, friendlyError } from '../src/assistant/anthropicClient.js';
+import { sanToSpeech, SpokenTextFilter } from '../src/assistant/speech.js';
+
+let n = 0; const t = (name, fn) => { fn(); n++; };
+const ta = async (name, fn) => { await fn(); n++; };
+
+t('prompt', () => {
+  const sys = buildSystem('DOSSIER');
+  assert.equal(sys[1].cache_control.type, 'ephemeral');
+  assert.ok(sys[1].text.includes('DOSSIER'));
+  assert.equal(MODEL, 'claude-sonnet-5-5');
+  assert.match(boardContext({ ply: 6, san: 'Nf3', fen: 'x' }), /ply 6 \(Nf3\); FEN x/);
+  assert.match(boardContext({ ply: -1, fen: 'x' }), /outside the main game/);
+  const msgs = Array.from({ length: 20 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: String(i) }));
+  const tr = trimHistory(msgs);
+  assert.ok(tr.length <= 12 && tr[0].role === 'user');
+  const body = buildRequestBody({ dossierMarkdown: 'D', messages: [userMessage('hi', { ply: 0 })] });
+  assert.equal(body.stream, true);
+  assert.equal(body.thinking, undefined); assert.equal(body.temperature, undefined);
+  assert.equal(body.output_config.effort, 'low');
+});
+
+t('splitReply only reads fenced blocks', () => {
+  const r = splitReply('Clear advantage for White.\n```viewer\nshow 6\narrows e2e4\n```');
+  assert.equal(r.text, 'Clear advantage for White.');
+  assert.equal(r.commands, 'show 6\narrows e2e4');
+  assert.equal(splitReply('clear\nshow 3').commands, '');
+  assert.equal(splitReply('Hi ```viewer\nshow 1').commands, 'show 1'); // unterminated
+});
+
+t('sse parser across chunks', () => {
+  const p = new SseParser();
+  const a = p.feed('event: x\ndata: {"type":"a"}\n\nevent: y\nda');
+  const b = p.feed('ta: {"type":"b"}\n\n');
+  assert.deepEqual(a.map(e => e.type), ['a']); assert.deepEqual(b.map(e => e.type), ['b']);
+});
+
+const sse = evs => evs.map(e => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join('');
+const fakeFetch = (status, bodyText, capture) => async (url, init) => {
+  if (capture) capture.url = url, capture.init = init;
+  const enc = new TextEncoder().encode(bodyText);
+  // split into awkward chunks
+  const chunks = [enc.slice(0, 17), enc.slice(17, 60), enc.slice(60)];
+  let i = 0;
+  return { ok: status < 400, status, json: async () => JSON.parse(bodyText),
+    body: { getReader: () => ({ read: async () => i < chunks.length ? { done: false, value: chunks[i++] } : { done: true } }) } };
+};
+
+await ta('stream ok', async () => {
+  const cap = {};
+  const body = sse([
+    { type: 'message_start', message: { usage: { input_tokens: 10, cache_read_input_tokens: 5, cache_creation_input_tokens: 2 } } },
+    { type: 'content_block_delta', delta: { type: 'text_delta', text: 'Hello ' } },
+    { type: 'content_block_delta', delta: { type: 'thinking_delta', thinking: 'secret' } },
+    { type: 'content_block_delta', delta: { type: 'text_delta', text: 'there.' } },
+    { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 7 } },
+  ]);
+  const got = [];
+  const r = await streamMessage({ apiKey: 'sk-test', body: { a: 1 }, onText: d => got.push(d), fetchImpl: fakeFetch(200, body, cap) });
+  assert.equal(r.text, 'Hello there.'); assert.deepEqual(got, ['Hello ', 'there.']);
+  assert.equal(r.stopReason, 'end_turn'); assert.deepEqual(r.usage, { input: 10, cacheRead: 5, cacheWrite: 2, output: 7 });
+  assert.equal(cap.url, 'https://api.anthropic.com/v1/messages');
+  assert.equal(cap.init.headers['x-api-key'], 'sk-test');
+  assert.equal(cap.init.headers['anthropic-dangerous-direct-browser-access'], 'true');
+  assert.ok(!cap.init.body.includes('sk-test'));
+});
+
+await ta('errors never contain key', async () => {
+  for (const [st, kind] of [[401, 'auth'], [429, 'rate'], [529, 'server'], [400, 'bad']]) {
+    try { await streamMessage({ apiKey: 'sk-SECRET', body: {}, fetchImpl: fakeFetch(st, JSON.stringify({ error: { message: 'x' } })) }); assert.fail(); }
+    catch (e) { assert.equal(e.kind, kind); assert.ok(!e.message.includes('SECRET')); }
+  }
+  assert.equal(friendlyError(400, 'Your credit balance is too low')[1], 'credit');
+  try { await streamMessage({ apiKey: 'k', body: {}, fetchImpl: async () => { throw new TypeError('x'); } }); assert.fail(); }
+  catch (e) { assert.equal(e.kind, 'network'); }
+});
+
+t('sanToSpeech', () => {
+  const c = { 'O-O': 'castles kingside', 'O-O-O+': 'castles queenside, check', Nf3: 'knight to f3', Bxe5: 'bishop takes e5',
+    exd5: 'e takes d5', 'Qh5#': 'queen to h5, checkmate', e4: 'pawn to e4', 'e8=Q+': 'pawn to e8, promotes to queen, check',
+    Nbd7: 'knight b to d7', 'Rxd1+': 'rook takes d1, check' };
+  for (const [k, v] of Object.entries(c)) assert.equal(sanToSpeech(k), v, k);
+});
+
+t('SpokenTextFilter', () => {
+  const f = new SpokenTextFilter(); const out = [];
+  const feed = s => out.push(...f.push(s));
+  ['You ', 'blundered. Next **sent', 'ence** here. ``', '`viewer\nshow 3\narr', 'ows e2e4\n`', '``', ' Tail text'].forEach(feed);
+  out.push(...f.flush());
+  assert.deepEqual(out, ['You blundered.', 'Next sentence here.', 'Tail text']);
+  assert.ok(!out.join(' ').includes('show'));
+  const g = new SpokenTextFilter(); const o2 = [...g.push('Eval is 1.5 pawns. ok'), ...g.flush()];
+  assert.deepEqual(o2, ['Eval is 1.5 pawns.', 'ok']);
+});
+console.log(`assistant tests passed: ${n}`);

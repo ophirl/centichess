@@ -93,6 +93,7 @@ export class ChessUI {
 
     async load(game) {
         this.facts = null;
+        if (this.coach) this.coach.onGameLoaded();
         DossierPanel.setEnabled(false);
         PositionFacts.render(null, -1);
         this.moveNavigator.handleRestart();

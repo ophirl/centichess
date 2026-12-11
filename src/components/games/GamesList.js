@@ -1,4 +1,5 @@
 import { Platform } from "./GameLoader.js";
+import { escapeHtml } from "../../utils/escapeHtml.js";
 
 export const TimeControl = {
     ALL: 'all',
@@ -702,7 +703,7 @@ export class GamesList {
 
         const profilePicture = this.currentPlatform === Platform.LICHESS 
             ? `<div class="profile-picture-placeholder"></div>`
-            : `<img class="profile-picture" src="./assets/placeholders/white_400.png" data-username="${opponent.name}">`;
+            : `<img class="profile-picture" src="./assets/placeholders/white_400.png" data-username="${escapeHtml(opponent.name)}">`;
 
         // Handle PGN games differently - they load directly without URL params
         const gameItemContent = game.platform === Platform.PGN ? `
@@ -710,8 +711,8 @@ export class GamesList {
                 <div class="left-side">
                     <div class="opponent">
                         ${profilePicture}
-                        <h4 class="name">${opponent.name}</h4>
-                        <p class="rating">${opponent.rating}</p>
+                        <h4 class="name">${escapeHtml(opponent.name)}</h4>
+                        <p class="rating">${escapeHtml(opponent.rating)}</p>
                     </div>
                 </div>
                 <div class="right-side">
@@ -723,12 +724,12 @@ export class GamesList {
                 </div>
             </div>
         ` : `
-            <a class="game-item" href="index.html?platform=${game.platform}&user=${encodeURIComponent(this.currentUsername)}&id=${game.gameId}">
+            <a class="game-item" href="index.html?platform=${encodeURIComponent(game.platform)}&user=${encodeURIComponent(this.currentUsername)}&id=${encodeURIComponent(game.gameId)}">
                 <div class="left-side">
                     <div class="opponent">
                         ${profilePicture}
-                        <h4 class="name">${opponent.name}</h4>
-                        <p class="rating">${opponent.rating}</p>
+                        <h4 class="name">${escapeHtml(opponent.name)}</h4>
+                        <p class="rating">${escapeHtml(opponent.rating)}</p>
                     </div>
                 </div>
                 <div class="right-side">
@@ -791,7 +792,9 @@ export class GamesList {
     }
 
     updateProfilePictures(username, avatarUrl) {
-        this.$container.find(`.profile-picture[data-username="${username}"]`).each(function() {
+        this.$container.find('.profile-picture[data-username]').filter(function() {
+            return $(this).attr('data-username') === String(username);
+        }).each(function() {
             const $img = $(this);
             $img.attr('src', avatarUrl);
             $img.on('error', function() {
