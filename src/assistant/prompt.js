@@ -55,6 +55,20 @@ export function trimHistory(messages, max = MAX_HISTORY_MESSAGES) {
     return out;
 }
 
+/**
+ * Removes thinking blocks from earlier turns. Their signatures are bound to the exact
+ * conversation that preceded them, and trimming old messages changes that prefix, which
+ * the API rejects. Earlier-turn reasoning is not needed; the current turn keeps its own.
+ */
+export function stripThinking(messages) {
+    return messages.map(m => {
+        if (m.role !== 'assistant' || !Array.isArray(m.content)) return m;
+        const kept = m.content.filter(b => b.type !== 'thinking' && b.type !== 'redacted_thinking');
+        if (kept.length === m.content.length) return m;
+        return { ...m, content: kept.length ? kept : [{ type: 'text', text: '(no reply)' }] };
+    });
+}
+
 /** Request body. No thinking/temperature params (Sonnet 5.5 rejects some of them). */
 export function buildRequestBody({ dossierMarkdown, messages, tools, memoryText }) {
     return {
