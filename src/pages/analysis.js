@@ -41,7 +41,7 @@ $(document).ready(async () => {
     
     if (pgnParam) {
         // Load game from PGN parameter
-        game = GameLoader.loadGameFromPGN(decodeURIComponent(pgnParam));
+        game = GameLoader.loadGameFromPGN(pgnParam);
     } else {
         // Load game from URL (Chess.com or Lichess)
         game = await GameLoader.loadGameFromURL();

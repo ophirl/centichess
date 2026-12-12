@@ -99,7 +99,9 @@ export class MoveEvaluator {
 
         const depth = settings.engineDepth || 16;
         const engineType = settings.engineType || 'stockfish-17-lite';
-        const maxWorkers = navigator.hardwareConcurrency || 8; // Use hardware concurrency when available
+        const isPhone = typeof matchMedia !== 'undefined' && matchMedia('(max-width: 655px)').matches;
+        // Use hardware concurrency when available; phones overheat and run out of memory with many engines
+        const maxWorkers = Math.min(navigator.hardwareConcurrency || 8, isPhone ? 4 : 64);
         const moves = new Array(history.length);
         
         // Create a pool of workers upfront and reuse them
