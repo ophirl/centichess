@@ -183,3 +183,16 @@ console.log(`assistant tests passed: ${n}`);
   assert.ok(buildSystem('D', 'NOTES')[2].text.includes('NOTES') && !buildSystem('D', 'NOTES')[2].cache_control && buildSystem('D', '').length === 2);
   console.log('memory tests passed');
 }
+
+// voice ranking
+{
+    const { rankVoices } = await import('../src/assistant/speech.js');
+    const r = rankVoices([
+        { name: 'eSpeak English', lang: 'en-US', localService: true },
+        { name: 'Google US English', lang: 'en-US', localService: false },
+        { name: 'Microsoft Aria Online (Natural)', lang: 'en-US', localService: false },
+        { name: 'Amelie', lang: 'fr-FR' },
+    ], 'en-US');
+    if (r[0].name !== 'Microsoft Aria Online (Natural)' || r[1].name !== 'Google US English' || r.length !== 3) throw new Error('voice ranking wrong: ' + r.map(v => v.name));
+    console.log('voice ranking ok');
+}

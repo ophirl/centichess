@@ -72,14 +72,49 @@ function clean(s) {
     return s.replace(/[*_#>~`]+/g, '').replace(/\s+/g, ' ').trim();
 }
 
+/** Score a voice: higher sounds more natural. Pure, so it can be unit-tested. */
+export function voiceScore(v, lang = 'en-US') {
+    const name = String(v.name || ''), vl = String(v.lang || '').replace('_', '-');
+    const l = lang.toLowerCase(), vlow = vl.toLowerCase();
+    let sc = 0;
+    if (vlow === l) sc += 50; else if (vlow.split('-')[0] === l.split('-')[0]) sc += 30; else return -1;
+    if (/natural|neural|online/i.test(name)) sc += 60;
+    if (/premium|enhanced|studio|wavenet/i.test(name)) sc += 45;
+    if (/google/i.test(name)) sc += 30;
+    if (v.localService === false) sc += 10;
+    if (/espeak|compact|robot/i.test(name)) sc -= 40;
+    return sc;
+}
+export function rankVoices(voices, lang) {
+    return voices.map(v => ({ v, s: voiceScore(v, lang) })).filter(x => x.s >= 0).sort((a, b) => b.s - a.s).map(x => x.v);
+}
+
 export class Speaker {
-    constructor() { this.synth = typeof speechSynthesis !== 'undefined' ? speechSynthesis : null; }
+    constructor() {
+        this.synth = typeof speechSynthesis !== 'undefined' ? speechSynthesis : null;
+        this.voice = null;      // chosen in memory only, never stored
+        this.onVoices = null;
+        if (this.synth && this.synth.addEventListener) this.synth.addEventListener('voiceschanged', () => this.#refresh());
+        this.#refresh();
+    }
     get supported() { return !!this.synth; }
+    get voices() { return this.list || []; }
+    #refresh() {
+        try {
+            const lang = (typeof navigator !== 'undefined' && navigator.language) || 'en-US';
+            const all = (this.synth && this.synth.getVoices && this.synth.getVoices()) || [];
+            this.list = rankVoices(all, lang);
+            if (!this.voice || !this.list.includes(this.voice)) this.voice = this.list[0] || null;
+            if (this.onVoices) this.onVoices(this.list, this.voice);
+        } catch { /* ignore */ }
+    }
+    setVoice(name) { const v = this.voices.find(x => x.name === name); if (v) this.voice = v; }
     speak(text) {
         if (!this.synth || !text) return;
         try {
             const u = new SpeechSynthesisUtterance(text);
-            u.rate = 1.0;
+            if (this.voice) { u.voice = this.voice; u.lang = this.voice.lang; }
+            u.rate = 1.0; u.pitch = 1.0;
             this.synth.speak(u);
         } catch { /* speech failure must never break the reply */ }
     }
