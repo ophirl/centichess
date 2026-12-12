@@ -195,6 +195,8 @@ console.log(`assistant tests passed: ${n}`);
     ], 'en-US');
     if (r[0].name !== 'Microsoft Aria Online (Natural)' || r[1].name !== 'Google US English' || r.length !== 3) throw new Error('voice ranking wrong: ' + r.map(v => v.name));
     console.log('voice ranking ok');
+}
+
 // position_facts tool
 {
     const { resolveToolInput, formatFactsResult, TOOLS } = await import('../src/assistant/tools.js');
