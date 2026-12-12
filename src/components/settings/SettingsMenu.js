@@ -357,7 +357,8 @@ export class SettingsMenu {
                                 key: 'engineDepth',
                                 type: 'slider',
                                 label: 'Engine Depth',
-                                defaultValue: 14,
+                                // phones are much slower, so they start a little lower
+                                defaultValue: (typeof matchMedia !== 'undefined' && matchMedia('(max-width: 655px)').matches) ? 12 : 14,
                                 min: 2,
                                 max: 24,
                             },
