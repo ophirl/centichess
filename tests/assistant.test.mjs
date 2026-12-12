@@ -206,3 +206,18 @@ console.log(`assistant tests passed: ${n}`);
     if (!/After e4 e5 Qh5: Black to move/.test(out) || !/"hanging"/.test(out) || !/"king_safety"/.test(out)) throw new Error('facts result wrong: ' + out.slice(0, 200));
     console.log('facts tool ok');
 }
+
+// thinking blocks from earlier turns are dropped (their signature binds to the old prefix)
+{
+    const { stripThinking } = await import('../src/assistant/prompt.js');
+    const out = stripThinking([
+        { role: 'user', content: 'q' },
+        { role: 'assistant', content: [{ type: 'thinking', thinking: '', signature: 'x' }, { type: 'text', text: 'a' }] },
+        { role: 'assistant', content: [{ type: 'thinking', thinking: '', signature: 'y' }] },
+        { role: 'assistant', content: 'plain' },
+    ]);
+    if (out[1].content.length !== 1 || out[1].content[0].type !== 'text') throw new Error('thinking not stripped');
+    if (out[2].content[0].text !== '(no reply)') throw new Error('empty assistant message not repaired');
+    if (out[3].content !== 'plain' || out[0].content !== 'q') throw new Error('other messages changed');
+    console.log('stripThinking ok');
+}

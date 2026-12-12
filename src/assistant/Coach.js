@@ -3,7 +3,7 @@
 
 import { DossierPanel } from '../components/report/DossierPanel.js';
 import { dossierToMarkdown } from '../analysis/dossier.js';
-import { buildRequestBody, userMessage, splitReply, trimHistory } from './prompt.js';
+import { buildRequestBody, userMessage, splitReply, trimHistory, stripThinking } from './prompt.js';
 import { streamMessage } from './anthropicClient.js';
 import { engineLinesText } from './engineLines.js';
 import { TOOLS, MAX_TOOL_ROUNDS, resolveToolInput, gameOverText, formatToolResult, formatFactsResult } from './tools.js';
@@ -250,7 +250,7 @@ export class Coach {
         const extra = [this.#boardReport, this.#engineText()].filter(Boolean).join('\n');
         this.#boardReport = '';
         const turnStart = [userMessage(question, ctx, extra)];
-        let msgs = [...trimHistory(this.#messages, 10), ...turnStart];
+        let msgs = [...stripThinking(trimHistory(this.#messages, 10)), ...turnStart];
         const bubble = this.#bubble('coach', '…');
         const ac = this.#abort = new AbortController();
         const speakOn = () => $('#coach-speak').prop('checked') && this.#speaker.supported;
