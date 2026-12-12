@@ -3896,6 +3896,9 @@ select {
 .coach-mic.active { outline: 2px solid #e05a47 !important; }
 .coach-typed { display: flex; gap: 8px; }
 .coach-typed input { flex: 1; }
+.coach-voice-row { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+.coach-voice-row select { flex: 1; min-width: 0; min-height: 44px; }
+.coach-voice-row button { min-height: 44px; }
 .coach-log { max-height: 40vh; overflow-y: auto; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
 .coach-msg { padding: 8px 10px; border-radius: 8px; font-size: 14px; white-space: pre-wrap; word-break: break-word; }
 .coach-msg.user { background: rgba(255,255,255,0.08); align-self: flex-end; }

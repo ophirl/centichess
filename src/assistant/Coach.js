@@ -6,7 +6,7 @@ import { dossierToMarkdown } from '../analysis/dossier.js';
 import { buildRequestBody, userMessage, splitReply, trimHistory } from './prompt.js';
 import { streamMessage } from './anthropicClient.js';
 import { engineLinesText } from './engineLines.js';
-import { TOOLS, MAX_TOOL_ROUNDS, resolveToolInput, gameOverText, formatToolResult } from './tools.js';
+import { TOOLS, MAX_TOOL_ROUNDS, resolveToolInput, gameOverText, formatToolResult, formatFactsResult } from './tools.js';
 import { Analyzer } from './analyzer.js';
 import { Memory } from './memory.js';
 import { Speaker, Listener, SpokenTextFilter } from './speech.js';
@@ -99,6 +99,15 @@ export class Coach {
         $('#coach-text').on('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); this.#sendTyped(); } });
         $('#coach-stop').on('click', () => { this.#cancelAll(); this.#status('Stopped.'); });
         $('#coach-reset').on('click', () => { this.#cancelAll(); this.#messages = []; $('#coach-log').empty(); this.#status('New conversation.'); });
+        const fillVoices = (list, cur) => {
+            const sel = $('#coach-voice').empty();
+            list.forEach(v => sel.append($('<option>').val(v.name).text(`${v.name} (${v.lang})`)));
+            if (cur) sel.val(cur.name);
+            $('#coach-voice-row').prop('hidden', list.length < 1);
+        };
+        this.#speaker.onVoices = fillVoices; fillVoices(this.#speaker.voices, this.#speaker.voice);
+        $('#coach-voice').on('change', e => this.#speaker.setVoice(e.target.value));
+        $('#coach-voice-test').on('click', () => { this.#speaker.cancel(); this.#speaker.speak('Knight to f3, a calm developing move. How does this voice sound?'); });
         $('#coach-speak').on('change', () => { if (!$('#coach-speak').prop('checked')) this.#speaker.cancel(); });
         if (!this.#listener.supported) $('#coach-mic').prop('disabled', true).attr('title', 'Speech recognition is not available in this browser');
     }
@@ -201,6 +210,14 @@ export class Coach {
             this.#bubble('note', `📝 Saved note: ${r.note}`);
             this.#memStatus(this.#memSummary());
             return { type: 'tool_result', tool_use_id: call.id, content: 'Saved.' };
+        }
+        if (call.name === 'position_facts') {
+            try {
+                const node = this.#chessUI.moveTree.currentNode;
+                const r = resolveToolInput(call.input, node.move?.after || node.fen);
+                if (r.error) return fail(r.error);
+                return { type: 'tool_result', tool_use_id: call.id, content: formatFactsResult(r) };
+            } catch { return fail('Could not measure that position.'); }
         }
         if (call.name !== 'evaluate_position') return fail('Unknown tool.');
         if (round >= MAX_TOOL_ROUNDS) return fail('Engine check limit reached for this question. Answer with what you already know.');
