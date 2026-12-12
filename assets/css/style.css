@@ -470,6 +470,9 @@ select {
     font-weight: 600;
 }
 
+/* Nameplate extras (accuracy line, WON tag) are shown on mobile only */
+.np-accuracy, .np-won { display: none; }
+
 /* Clock Elements */
 .clock {
     display: flex;
@@ -584,6 +587,9 @@ select {
     padding: 15px;
     padding-top: 10px;
 }
+
+/* Tab icons are only used by the mobile bottom bar */
+.tab-icon { display: none; }
 
 /* Tab System */
 .tab-buttons {
@@ -1021,6 +1027,12 @@ select {
     box-shadow: none;
 }
 
+/* Extra mobile-only controls (flip board, autoplay) */
+.controls .mobile-extra { display: none; }
+#autoplay .icon-pause { display: none; }
+#autoplay[aria-pressed="true"] .icon-play { display: none; }
+#autoplay[aria-pressed="true"] .icon-pause { display: block; }
+
 /* Make the quick menu button slightly wider */
 .quick-menu-container button {
     min-width: 60px;
@@ -1383,6 +1395,11 @@ select {
     text-align: right;
     font-size: 14px;
 }
+
+.key-moments-btn { display: none; }
+.eval-card-head { display: none; }
+.report-move-card { display: none; }
+.quick-menu-item.mobile-only-item { display: none; }
 
 .move-info-placeholder {
     color: var(--text-secondary);
@@ -1777,6 +1794,63 @@ select {
         border-radius: 0px;
     }
 
+    /* ---------- Bottom navigation ---------- */
+    body {
+        --nav-h: 64px;
+        --controls-h: 72px;
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    main {
+        /* keep content clear of the fixed controls bar and the bottom nav */
+        padding-bottom: calc(var(--nav-h) + var(--controls-h) + var(--safe-bottom) + 12px);
+    }
+
+    .tab-buttons {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 30;
+        box-sizing: border-box;
+        height: calc(var(--nav-h) + var(--safe-bottom));
+        padding-bottom: var(--safe-bottom);
+        background-color: var(--sidebar-base);
+        border-top: 1px solid var(--dark-border);
+    }
+
+    .tab-button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-width: 0;
+        min-height: 44px;
+        padding: 6px 0;
+        background-color: transparent;
+        color: var(--dark-text-muted);
+        font-size: 11px;
+        box-shadow: inset 0 2px 0 transparent;
+    }
+
+    .tab-button.active {
+        background-color: transparent;
+        color: var(--text-primary);
+        box-shadow: inset 0 2px 0 var(--hover-accent);
+    }
+
+    .tab-icon {
+        display: block;
+        width: 24px;
+        height: 24px;
+    }
+
+    .tab-label {
+        font-size: 11px;
+        line-height: 1;
+    }
+
     .container {
         width: 100vw;
         padding-top: 0px;
@@ -1818,12 +1892,12 @@ select {
     
     .bottom-content {
         position: fixed;
-        bottom: 0;
+        bottom: calc(var(--nav-h) + var(--safe-bottom));
         left: 0;
         right: 0;
         background-color: var(--sidebar-base);
         padding: 10px 15px;
-        padding-bottom: 15px;
+        padding-bottom: 10px;
         z-index: 20;
         box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.3);
         touch-action: manipulation;
@@ -1834,10 +1908,10 @@ select {
     }
 
     .controls {
-        max-width: calc(calc(var(--board-scale) * 1vw) + 30px);
+        max-width: none;
         margin: 0 auto;
-        gap: 8px;
-        padding-bottom: 10px;
+        gap: 6px;
+        padding-bottom: 0;
         touch-action: manipulation;
         user-select: none;
         -webkit-touch-callout: none;
@@ -1846,7 +1920,11 @@ select {
     }
 
     .controls button {
-        padding: 16px 8px;
+        flex: 1 1 0;
+        width: auto;
+        min-width: 44px;
+        min-height: 52px;
+        padding: 0 4px;
         font-size: 1.6rem;
         border-radius: 8px;
         touch-action: manipulation;
@@ -1854,6 +1932,28 @@ select {
         -webkit-touch-callout: none;
         -webkit-text-size-adjust: none;
         -webkit-user-select: none;
+    }
+
+    .controls .mobile-extra {
+        display: flex;
+    }
+
+    .controls .quick-menu-container {
+        flex: 1 1 0;
+        min-width: 44px;
+    }
+
+    .quick-menu-container button {
+        min-width: 44px;
+    }
+
+    /* "Next" is the main action */
+    #forward {
+        background-color: var(--light-btn);
+    }
+
+    #forward:hover {
+        background-color: var(--light-btn);
     }
 
     .analysis-overlay {
@@ -1918,6 +2018,452 @@ select {
     .quick-menu-item svg {
         width: 14px;
         height: 14px;
+    }
+
+    /* ---------- Board coordinates: smaller, quieter, tucked into the corners ---------- */
+    [id^="squares-"] .square::before,
+    [id^="squares-"] .square::after {
+        font-size: 2vmin !important;
+        font-weight: 500 !important;
+        opacity: 0.55;
+    }
+
+    [id^="squares-"] .square:is([data-square="0"],[data-square="8"],[data-square="16"],[data-square="24"],[data-square="32"],[data-square="40"],[data-square="48"],[data-square="56"])::after {
+        left: 2px !important;
+        top: 1px !important;
+    }
+
+    [id^="squares-"] .square:is([data-square="57"],[data-square="58"],[data-square="59"],[data-square="60"],[data-square="61"],[data-square="62"],[data-square="63"])::after,
+    [id^="squares-"] .square[data-square="56"]::before {
+        right: 2px !important;
+        bottom: 1px !important;
+    }
+
+    /* ---------- Evaluation bar outline (a fully black bar stays visible) ---------- */
+    .eval-bar {
+        box-sizing: border-box;
+        border: 1px solid var(--dark-border-hover);
+    }
+
+    /* ---------- Nameplates: avatar | name rating WON / accuracy ---------- */
+    .profile {
+        display: grid;
+        grid-template-columns: auto auto auto auto;
+        align-items: center;
+        justify-content: start;
+        column-gap: 8px;
+        row-gap: 1px;
+    }
+
+    .profile-picture {
+        grid-row: 1 / span 2;
+        grid-column: 1;
+        width: 32px;
+        height: 32px;
+        padding-left: 0;
+        margin-left: 12px;
+        border-radius: 8px;
+        object-fit: cover;
+    }
+
+    .profile .name {
+        grid-row: 1;
+        grid-column: 2;
+        font-size: 14px;
+        line-height: 1.2;
+    }
+
+    .profile .rating {
+        grid-row: 1;
+        grid-column: 3;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.2;
+    }
+
+    .np-won {
+        display: inline-block;
+        grid-row: 1;
+        grid-column: 4;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background-color: var(--win-green);
+        color: var(--pure-black);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        line-height: 1.2;
+    }
+
+    .np-accuracy {
+        display: block;
+        grid-row: 2;
+        grid-column: 2 / span 3;
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .clock-time {
+        border-radius: 8px;
+    }
+
+    /* ---------- Last move: destination clearly stronger than origin ---------- */
+    .board-classification.theory-move { --hl: var(--theory-bg-start); }
+    .board-classification.brilliant-move { --hl: var(--brilliant-bg-start); }
+    .board-classification.great-move { --hl: var(--great-bg-start); }
+    .board-classification.perfect-move,
+    .board-classification.excellent-move { --hl: var(--excellent-bg-start); }
+    .board-classification.forced-move { --hl: var(--forced-bg-start); }
+    .board-classification.good-move { --hl: var(--good-bg-start); }
+    .board-classification.inaccuracy-move { --hl: var(--inaccuracy-bg-start); }
+    .board-classification.mistake-move { --hl: var(--mistake-bg-start); }
+    .board-classification.miss-move,
+    .board-classification.blunder-move { --hl: var(--blunder-bg-start); }
+
+    @supports (color: rgb(from red r g b / 0.5)) {
+        .board-classification.move-origin {
+            background-image: linear-gradient(rgb(from var(--hl) r g b / 0.28) 100%, transparent 0%);
+        }
+        .board-classification.move-dest {
+            background-image: linear-gradient(rgb(from var(--hl) r g b / 0.55) 100%, transparent 0%);
+        }
+    }
+
+    /* moves without a classification */
+    .square.just-moved:not(.board-classification).move-origin {
+        background-image: linear-gradient(rgba(255, 208, 0, 0.28) 100%, transparent 0%);
+    }
+
+    .square.just-moved:not(.board-classification).move-dest {
+        background-image: linear-gradient(rgba(255, 208, 0, 0.55) 100%, transparent 0%);
+    }
+
+    /* classification badge on the board: about 20px */
+    [id^="squares-"] .classification {
+        width: 20px !important;
+        height: 20px !important;
+    }
+
+    /* ---------- Move info card: key moments button ---------- */
+    .move-info {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .key-moments-btn {
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        margin-top: 6px;
+        padding: 0 12px;
+        border: 1px solid var(--dark-border-hover);
+        border-radius: 8px;
+        background-color: var(--btn-secondary);
+        color: var(--text-primary);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        touch-action: manipulation;
+    }
+
+    .key-moments-btn:active {
+        background-color: var(--hover-button);
+    }
+
+    /* ---------- Report graph: tap to jump ---------- */
+    #game-analysis-graph {
+        touch-action: manipulation;
+        cursor: pointer;
+    }
+
+    /* ======================================================================
+       Review screen redesign (mobile): one-screen layout, green accent
+       ====================================================================== */
+    body {
+        --accent: #3ddc97;
+        --accent-ink: #0f1316;
+        --m-bg: #0f1316;
+        --m-card: #181e23;
+        --m-line: #262e35;
+        --m-line-strong: #2f3a43;
+        --m-text: #e8edf0;
+        --m-muted: #93a0aa;
+        --m-nav: #12171b;
+        --board-size: calc(100vw - 40px);
+    }
+
+    html, body {
+        background-image: none;
+        background-color: var(--m-bg);
+        color: var(--m-text);
+    }
+
+    .header {
+        background: var(--m-bg);
+        box-shadow: none;
+    }
+
+    .main-panel {
+        padding-top: 64px;
+        gap: 0;
+    }
+
+    .chess-container {
+        width: 100%;
+        align-items: stretch;
+    }
+
+    /* Nameplates sit directly on the page */
+    .nameplate {
+        box-sizing: border-box;
+        background-color: transparent;
+        height: 48px;
+        padding-right: 12px;
+    }
+
+    .nameplate.bottom {
+        height: 52px;
+    }
+
+    .clock {
+        padding-right: 0;
+    }
+
+    .clock-time {
+        background-color: var(--m-card);
+        border: 1px solid var(--m-line);
+        font-size: 15px;
+        padding: 5px 10px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .profile .rating,
+    .np-accuracy {
+        color: var(--m-muted);
+    }
+
+    .np-won {
+        background-color: var(--accent);
+        color: var(--accent-ink);
+    }
+
+    /* Board with a slim vertical evaluation bar on its left */
+    .chess-box {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 0 12px;
+        background-color: transparent;
+    }
+
+    .eval-bar-container {
+        width: 10px;
+        height: auto;
+        max-width: none;
+        padding: 0;
+        display: block;
+        flex: none;
+    }
+
+    .eval-bar,
+    .eval-bar.flipped {
+        width: 10px;
+        height: var(--board-size);
+        max-height: none;
+        border-radius: 5px;
+        border: 1px solid #6b7882;
+        transform: rotate(180deg);
+    }
+
+    .eval-bar.flipped {
+        transform: none;
+    }
+
+    .eval-text {
+        display: none;
+    }
+
+    #chessboard {
+        width: var(--board-size);
+        height: var(--board-size);
+        max-width: none;
+        max-height: none;
+        border-radius: 6px;
+        overflow: hidden;
+        background-color: transparent;
+    }
+
+    /* Sidebar becomes plain page content made of cards */
+    .sidebar,
+    .sidebar-header,
+    .tab-content {
+        background-color: transparent;
+        box-shadow: none;
+    }
+
+    .evaluation-progress-container {
+        background-color: var(--m-bg);
+    }
+
+    .top-content {
+        margin: 12px 12px 0 12px;
+        padding: 12px;
+        background-color: var(--m-card);
+        border: 1px solid var(--m-line);
+        border-radius: 12px;
+        box-shadow: none;
+    }
+
+    /* Evaluation card: title row + graph, one card */
+    .eval-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 8px 12px 0 12px;
+        padding: 8px 12px 0;
+        background-color: var(--m-card);
+        border: 1px solid var(--m-line);
+        border-bottom: 0;
+        border-radius: 12px 12px 0 0;
+    }
+
+    .eval-card-title {
+        color: var(--m-muted);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+    }
+
+    .eval-card-value {
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .game-graph {
+        margin-top: 0;
+        padding: 0 12px 6px;
+        border-top: 0;
+        border-radius: 0 0 12px 12px;
+        height: 64px;
+        box-sizing: border-box;
+        min-height: 0;
+    }
+
+    #game-analysis-graph {
+        height: 58px;
+    }
+
+    /* Move card: classification + key moments */
+    .report-move-card {
+        display: flex;
+    }
+
+    .move-info {
+        flex-direction: row;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 8px 8px 12px;
+    }
+
+    .move-info .move-classification-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .move-info .classification-line {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1px;
+    }
+
+    .move-info .perfect-move-alternative {
+        margin: 0;
+        text-align: left;
+        font-size: 12px;
+        color: var(--m-muted);
+    }
+
+    .move-info .move-info-placeholder {
+        text-align: left;
+        padding: 0;
+        font-size: 13px;
+        color: var(--m-muted);
+    }
+
+    .key-moments-btn {
+        flex: none;
+        width: auto;
+        height: 44px;
+        margin: 0;
+        padding: 0 12px;
+        border: 1px solid var(--m-line-strong);
+        border-radius: 10px;
+        background-color: var(--m-bg);
+        color: var(--m-text);
+        font-size: 12px;
+    }
+
+    /* Controls: flip / previous / play / next (+ a small menu for the rest) */
+    .bottom-content {
+        background-color: var(--m-bg);
+        box-shadow: none;
+        padding: 12px;
+    }
+
+    .controls {
+        gap: 8px;
+    }
+
+    .controls button {
+        background-color: var(--m-card);
+        border: 1px solid var(--m-line);
+        border-radius: 12px;
+        min-height: 52px;
+        transform: none;
+        box-shadow: none;
+    }
+
+    #restart,
+    #skip-to-end {
+        display: none;
+    }
+
+    #flip { order: 1; flex: 1 1 0; }
+    #backward { order: 2; flex: 1.4 1 0; }
+    #autoplay { order: 3; flex: 1 1 0; }
+    #forward { order: 4; flex: 1.4 1 0; background-color: var(--accent); border: 0; color: var(--accent-ink); }
+    #forward:hover { background-color: var(--accent); }
+    #forward svg { color: var(--accent-ink); }
+    .controls .quick-menu-container { order: 5; flex: 0 0 52px; min-width: 52px; }
+    .controls .quick-menu-container button { width: 100%; min-width: 52px; }
+
+    .quick-menu-item.mobile-only-item {
+        display: flex;
+    }
+
+    /* Bottom navigation */
+    .tab-buttons {
+        background-color: var(--m-nav);
+        border-top: 1px solid var(--m-line);
+    }
+
+    .tab-button,
+    .tab-button.active {
+        box-shadow: none;
+    }
+
+    .tab-button.active {
+        color: var(--accent);
+    }
+
+    /* Classification badge: accent circle look for the best moves on the board */
+    .key-moments-btn:active {
+        background-color: var(--m-card);
     }
 }
 

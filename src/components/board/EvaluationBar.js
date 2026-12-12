@@ -24,6 +24,12 @@ export class EvaluationBar {
             .addClass(isWhiteWinning ? "black-advantage" : "white-advantage")
             .stop().animate({ height: `${percentage}%` }, 500, 'swing');
 
+        // Evaluation card label (mobile layout): "Mate in 3" or "+0.4"
+        const cardText = isMate
+            ? `Mate in ${Math.abs(evalScore)}`
+            : `${evalScore > 0 ? '+' : evalScore < 0 ? '-' : ''}${evalText}`;
+        $("#eval-card-value").text(cardText);
+
         // Update/create eval text
         $(".eval-text").removeClass("white-winning black-winning")
             .addClass(isWhiteWinning ? "white-winning" : "black-winning")
