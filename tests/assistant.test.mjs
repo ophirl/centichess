@@ -19,7 +19,7 @@ t('prompt', () => {
   const body = buildRequestBody({ dossierMarkdown: 'D', messages: [userMessage('hi', { ply: 0 })] });
   assert.equal(body.stream, true);
   assert.equal(body.thinking, undefined); assert.equal(body.temperature, undefined);
-  assert.equal(body.output_config.effort, 'low');
+  assert.equal(body.output_config.effort, 'medium');
 });
 
 t('splitReply only reads fenced blocks', () => {
@@ -195,4 +195,12 @@ console.log(`assistant tests passed: ${n}`);
     ], 'en-US');
     if (r[0].name !== 'Microsoft Aria Online (Natural)' || r[1].name !== 'Google US English' || r.length !== 3) throw new Error('voice ranking wrong: ' + r.map(v => v.name));
     console.log('voice ranking ok');
+// position_facts tool
+{
+    const { resolveToolInput, formatFactsResult, TOOLS } = await import('../src/assistant/tools.js');
+    if (!TOOLS.some(t => t.name === 'position_facts')) throw new Error('facts tool missing');
+    const r = resolveToolInput({ moves: 'e4 e5 Qh5' }, 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+    const out = formatFactsResult(r);
+    if (!/After e4 e5 Qh5: Black to move/.test(out) || !/"hanging"/.test(out) || !/"king_safety"/.test(out)) throw new Error('facts result wrong: ' + out.slice(0, 200));
+    console.log('facts tool ok');
 }

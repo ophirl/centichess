@@ -6,7 +6,7 @@ import { dossierToMarkdown } from '../analysis/dossier.js';
 import { buildRequestBody, userMessage, splitReply, trimHistory } from './prompt.js';
 import { streamMessage } from './anthropicClient.js';
 import { engineLinesText } from './engineLines.js';
-import { TOOLS, MAX_TOOL_ROUNDS, resolveToolInput, gameOverText, formatToolResult } from './tools.js';
+import { TOOLS, MAX_TOOL_ROUNDS, resolveToolInput, gameOverText, formatToolResult, formatFactsResult } from './tools.js';
 import { Analyzer } from './analyzer.js';
 import { Memory } from './memory.js';
 import { Speaker, Listener, SpokenTextFilter } from './speech.js';
@@ -210,6 +210,14 @@ export class Coach {
             this.#bubble('note', `📝 Saved note: ${r.note}`);
             this.#memStatus(this.#memSummary());
             return { type: 'tool_result', tool_use_id: call.id, content: 'Saved.' };
+        }
+        if (call.name === 'position_facts') {
+            try {
+                const node = this.#chessUI.moveTree.currentNode;
+                const r = resolveToolInput(call.input, node.move?.after || node.fen);
+                if (r.error) return fail(r.error);
+                return { type: 'tool_result', tool_use_id: call.id, content: formatFactsResult(r) };
+            } catch { return fail('Could not measure that position.'); }
         }
         if (call.name !== 'evaluate_position') return fail('Unknown tool.');
         if (round >= MAX_TOOL_ROUNDS) return fail('Engine check limit reached for this question. Answer with what you already know.');
