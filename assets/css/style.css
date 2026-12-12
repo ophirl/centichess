@@ -2184,15 +2184,15 @@ select {
        Review screen redesign (mobile): one-screen layout, green accent
        ====================================================================== */
     body {
-        --accent: #3ddc97;
-        --accent-ink: #0f1316;
-        --m-bg: #0f1316;
-        --m-card: #181e23;
-        --m-line: #262e35;
-        --m-line-strong: #2f3a43;
-        --m-text: #e8edf0;
-        --m-muted: #93a0aa;
-        --m-nav: #12171b;
+        --accent: #a8e6cf;
+        --accent-ink: #1f2a2e;
+        --m-bg: #1c2030;
+        --m-card: #262b3d;
+        --m-line: #333a52;
+        --m-line-strong: #3f4766;
+        --m-text: #eef0fa;
+        --m-muted: #a9b1cf;
+        --m-nav: #20253a;
         --board-size: calc(100vw - 40px);
     }
 
