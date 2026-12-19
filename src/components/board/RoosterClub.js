@@ -24,6 +24,11 @@ export function graphHomeFor(tab, isPhone) {
     return isPhone && (tab || 'coach') === 'coach' ? 'board' : 'report';
 }
 
+/** Room above the setup card: at least 24px, and enough to start it 16px below the dock's top edge. */
+export function reviewGap(contentBottom, dockTop) {
+    return Math.max(24, Math.ceil(dockTop - contentBottom + 16));
+}
+
 export class RoosterClub {
     static init() {
         if (RoosterClub.started || typeof document === 'undefined') return;
@@ -34,6 +39,13 @@ export class RoosterClub {
         RoosterClub.addLineBanner();
         document.addEventListener('knightshift:tab', e => RoosterClub.setTab(e.detail?.tab));
         RoosterClub.media.addEventListener?.('change', () => RoosterClub.setTab(RoosterClub.tab));
+        // The coach's setup card under the Review screen starts below the dock line
+        const gap = () => requestAnimationFrame(() => RoosterClub.updateReviewGap());
+        window.addEventListener('resize', gap);
+        if ('ResizeObserver' in window) {
+            const box = document.querySelector('.chess-container');
+            if (box) new ResizeObserver(gap).observe(box);
+        }
         // The engine line is added by the coach after start-up
         [500, 2000, 5000].forEach(ms => setTimeout(() => RoosterClub.placeBadge(), ms));
     }
@@ -43,6 +55,22 @@ export class RoosterClub {
         document.body.dataset.tab = RoosterClub.tab;
         RoosterClub.placeGraph();
         RoosterClub.placeBadge();
+        requestAnimationFrame(() => RoosterClub.updateReviewGap());
+    }
+
+    /**
+     * Phone Review tab: what is under the board (the coach's setup card) starts just below the dock,
+     * so the first screen ends cleanly at the dock instead of showing a card cut off behind it.
+     */
+    static updateReviewGap() {
+        const body = document.body;
+        const box = document.querySelector('.chess-container');
+        const dock = document.querySelector('.bottom-content');
+        if (!RoosterClub.media?.matches || !box || !dock) { body.style.removeProperty('--rc-review-gap'); return; }
+        const contentBottom = box.getBoundingClientRect().bottom + window.scrollY;
+        const dockTop = (window.visualViewport?.height || window.innerHeight) - dock.offsetHeight;
+        const value = `${reviewGap(contentBottom, dockTop)}px`;
+        if (body.style.getPropertyValue('--rc-review-gap') !== value) body.style.setProperty('--rc-review-gap', value);
     }
 
     static placeGraph() {

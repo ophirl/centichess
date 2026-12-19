@@ -171,6 +171,7 @@ export class PhoneLayout {
                 boardTop: board.getBoundingClientRect().top + window.scrollY,
                 below: belowBoard(board, plate, upTo),
                 bottomBars: (navAtBottom ? nav.offsetHeight : 0) + barH,
+                gap: 16, // one spacing step above the dock, so the graph's edge never touches it
             });
             if (fitPx >= window.innerWidth * GOOD_BOARD_SHARE) break;
         }

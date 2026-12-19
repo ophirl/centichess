@@ -120,22 +120,30 @@ export class GameGraph {
         const canvas = this.canvasElement;
         const ctx = this.ctx;
         
-        const height = parseInt($(".game-graph").css('height')) * this.scaleFactor;
-        const width = parseInt($(".game-graph").css('width')) * this.scaleFactor;
-
         canvas.width = canvas.clientWidth * this.scaleFactor;
         canvas.height = canvas.clientHeight * this.scaleFactor;
+        // Drawn to the canvas's own size (its box can have padding and an edge around it), so the
+        // middle line is in the middle
+        const height = canvas.height;
+        const width = canvas.width;
+
+        // Colours from the design (assets/css/roosterclub.css), with the old ones as a fallback
+        const css = typeof getComputedStyle === 'function' ? getComputedStyle(document.body) : null;
+        const pick = (name, fallback) => (css && css.getPropertyValue(name).trim()) || fallback;
+        const dark = pick('--rc-graph-dark', '#1a1a1a');
+        const light = pick('--rc-graph-light', '#dddddd');
+        const mid = pick('--rc-graph-mid', 'grey');
 
         // Draw background
-        ctx.fillStyle = '#1a1a1a';
+        ctx.fillStyle = dark;
         ctx.fillRect(0, 0, width, height);
 
         if (!this.analysis || !this.analysis.moves || this.analysis.moves.length === 0) {
             // Draw loading background
-            ctx.fillStyle = '#dddddd';
+            ctx.fillStyle = light;
             ctx.fillRect(0, height/2, width, height);
 
-            ctx.fillStyle = 'grey';
+            ctx.fillStyle = mid;
             ctx.fillRect(0, height / 2 - 1, width, 2);
             return;
         }
@@ -171,7 +179,7 @@ export class GameGraph {
             ctx.lineTo(increment * (total-1) + 50, height);
             
             // Fill with white/gray
-            ctx.fillStyle = '#dddddd';
+            ctx.fillStyle = light;
             ctx.fill();
             
             // Coloured dots on the moves that mattered (like chess.com's review graph)
